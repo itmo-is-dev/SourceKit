@@ -13,7 +13,7 @@
 
     <PropertyGroup>
         <PatchVersion>0-local</PatchVersion>
-        <VersionSuffix></VersionSuffix>
+        <VersionSuffix>-alpha</VersionSuffix>
     </PropertyGroup>
 
 </Project>

@@ -76,14 +76,16 @@ public sealed class ProtoMessageConstructorGenerator : IIncrementalGenerator
         IncrementalValuesProvider<ProtoMessage> protoMessages = assemblyTypes
             .CombineAndUnwrap(messageInterfaceSymbol, context)
             .Combine(context.CompilationProvider)
-            .WithComparer(static (type, _, _) => type)
+            // .WithComparer(static (type, _, _) => type)
             .Select(static (assemblyType, messageInterfaceSymbol, compilation) => OnVisitNamedTypeSymbol(assemblyType, messageInterfaceSymbol, compilation) is { } message
                 ? IncrementalResult.Success(message)
                 : IncrementalResult.Skip)
             .Unwrap(context);
 
         context.RegisterSourceOutput(
-            protoMessages.Combine(context.CompilationProvider).WithComparer(static (message, _) => message),
+            protoMessages.Combine(context.CompilationProvider)
+                // .WithComparer(static (message, _) => message)
+            ,
             static (context, message, compilation) =>
             {
                 try

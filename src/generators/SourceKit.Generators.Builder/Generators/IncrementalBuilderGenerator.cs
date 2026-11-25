@@ -212,7 +212,7 @@ public sealed class IncrementalBuilderGenerator : IIncrementalGenerator
             .WhereNotNull()
             .SingleOrDefault();
 
-        if (defaultValue is null 
+        if (defaultValue is null
             && propertyType.Equals(compilation.GetTypeSymbol<string>(), SymbolEqualityComparer.Default)
             && propertyType.NullableAnnotation is not NullableAnnotation.Annotated)
         {

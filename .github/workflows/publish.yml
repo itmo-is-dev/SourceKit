@@ -40,11 +40,17 @@ jobs:
           dotnet build SourceKit.slnx -c Release /p:PatchVersion=${{ github.run_number }} /p:IsWarmupBuild=true
           dotnet build SourceKit.slnx -c Release /p:PatchVersion=${{ github.run_number }} /p:IsPackageBuild=true
 
+      - name: NuGet login (OIDC → temp API key)
+        uses: NuGet/login@v1
+        id: login
+        with:
+          user: ${{ secrets.NUGET_USER }}
+
       - name: publish to GitHub nuget repository
         run: |
           ls bin/packages
           
           for file in bin/packages/*.nupkg
           do
-            dotnet nuget push "${file#/}" --source "nuget.org" --api-key ${{ secrets.NUGET_API_KEY }}
+            dotnet nuget push "${file#/}" --source https://api.nuget.org/v3/index.json --api-key ${{ steps.login.outputs.NUGET_API_KEY }}
           done
