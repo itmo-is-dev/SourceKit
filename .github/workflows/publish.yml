@@ -19,6 +19,9 @@ jobs:
     runs-on: ubuntu-latest
     environment: nuget.org
     
+    permissions:
+      id-token: write
+    
     steps:
       - uses: actions/checkout@v2
 
