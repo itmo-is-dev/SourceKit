@@ -10,8 +10,20 @@ public class OfTypeMustUseDerivedTypeTests : GeneratorTestBase<OfTypeMustUseDeri
     [Fact]
     public async Task ShouldReportDiagnostic_WhenUsedWithNotDerivedType()
     {
-        SourceFile sourceFile = await SourceFile.LoadAsync(
-            "SourceKit.Analyzers.Enumerable.Samples/OfTypeMustUseDerivedType/OfTypeSample.cs");
+        var sourceFile = SourceFile.CSharp("""
+            using System.Collections.Generic;
+            using System.Linq;
+
+            namespace SourceKit.Analyzers.Enumerable.Samples.OfTypeMustUseDerivedType;
+
+            public class OfTypeSample
+            {
+                public IEnumerable<int> A(IEnumerable<string> a)
+                {
+                    return a.OfType<int>();
+                }
+            }
+            """);
 
         DiagnosticResult diagnostic = Diagnostic(OfTypeMustUseDerivedTypeAnalyzer.Descriptor)
             .WithLocation(sourceFile.FilePath, 10, 16)

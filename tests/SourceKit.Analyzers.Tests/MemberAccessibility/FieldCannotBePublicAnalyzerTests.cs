@@ -10,8 +10,15 @@ public class FieldCannotBePublicAnalyzerTests : GeneratorTestBase<FieldCannotBeP
     [Fact]
     public async Task ShouldReportDiagnostic_WhenFieldIsPublic()
     {
-        SourceFile sourceFile = await SourceFile
-            .LoadAsync("SourceKit.Analyzers.MemberAccessibility.Samples/PublicFieldTestCase.cs");
+        var sourceFile = SourceFile.CSharp("""
+            namespace SourceKit.Analyzers.MemberAccessibility.Samples;
+
+            public class PublicFieldTestCase
+            {
+                public object? _publicField;
+            }
+
+            """);
 
         DiagnosticResult diagnostic = Diagnostic(FieldCannotBePublicAnalyzer.Descriptor)
             .WithLocation(sourceFile.FilePath, 5, 20)

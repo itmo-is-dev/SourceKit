@@ -10,15 +10,25 @@ public class PropertyCannotBePrivateCodeFixTests : CodeFixTestBase<PropertyCanno
     [Fact]
     public async Task ShouldMakePropertyPublic_WhenDiagnosticReported()
     {
-        SourceFile sourceFile = await SourceFile.LoadAsync(
-            "SourceKit.Analyzers.MemberAccessibility.Samples/PrivatePropertyCase.cs");
+        var sourceFile = SourceFile.CSharp("""
+            namespace SourceKit.Analyzers.MemberAccessibility.Samples;
 
-        SourceFile fixedSourceFile = await SourceFile.LoadAsync(
-            "SourceKit.Analyzers.MemberAccessibility.Samples/PrivatePropertyCase.Fixed.cs");
+            public class PrivatePropertyCase
+            {
+                private object? PrivateProperty { get; }
+            }
 
-        string fixedContent = fixedSourceFile.Content.Replace("PrivatePropertyCaseFixed", "PrivatePropertyCase");
+            """);
 
-        fixedSourceFile = sourceFile with { Content = fixedContent };
+        var fixedSourceFile = SourceFile.CSharp("""
+            namespace SourceKit.Analyzers.MemberAccessibility.Samples;
+
+            public class PrivatePropertyCase
+            {
+                public object? PrivateProperty { get; }
+            }
+
+            """);
 
         DiagnosticResult diagnostic = Diagnostic(PropertyCannotBePrivateAnalyzer.Descriptor)
             .WithLocation(sourceFile.FilePath, 5, 5)

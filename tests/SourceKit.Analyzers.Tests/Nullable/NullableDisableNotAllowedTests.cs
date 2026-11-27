@@ -10,8 +10,16 @@ public class NullableDisableNotAllowedTests : GeneratorTestBase<NullableDisableN
     [Fact]
     public async Task ShouldReportDiagnostic_WhenNullableDisableIsUsed()
     {
-        SourceFile sourceFile = await SourceFile.LoadAsync(
-            "SourceKit.Analyzers.Nullable.Samples/NullableDisableNotAllowed/NullableDisable.cs");
+        var sourceFile = SourceFile.CSharp("""
+            #nullable disable
+
+            namespace SourceKit.Analyzers.Nullable.Samples.NullableDisableNotAllowed;
+
+            public class NullableDisable
+            {
+
+            }
+            """);
 
         DiagnosticResult diagnostic = Diagnostic(NullableDisableNotAllowedAnalyzer.Descriptor)
             .WithLocation(sourceFile.FilePath, 1, 1);
@@ -26,8 +34,16 @@ public class NullableDisableNotAllowedTests : GeneratorTestBase<NullableDisableN
     [Fact]
     public async Task ShouldReportNoDiagnostic_WhenNullableEnableIsUsed()
     {
-        SourceFile sourceFile = await SourceFile.LoadAsync(
-            "SourceKit.Analyzers.Nullable.Samples/NullableDisableNotAllowed/NullableEnable.cs");
+        var sourceFile = SourceFile.CSharp("""
+            #nullable enable
+
+            namespace SourceKit.Analyzers.Nullable.Samples.NullableDisableNotAllowed;
+
+            public class NullableEnable
+            {
+
+            }
+            """);
 
         await GeneratorTest
             .WithSource(sourceFile)
@@ -38,8 +54,31 @@ public class NullableDisableNotAllowedTests : GeneratorTestBase<NullableDisableN
     [Fact]
     public async Task NullableDisableNotAllowed_ShouldReport2Diagnostics_WhenNullableDisableIsUsedTwice()
     {
-        SourceFile sourceFile = await SourceFile.LoadAsync(
-            "SourceKit.Analyzers.Nullable.Samples/NullableDisableNotAllowed/MultipleNestedNullableDisable.cs");
+        var sourceFile = SourceFile.CSharp("""
+            #nullable disable
+            using System;
+
+            namespace SourceKit.Analyzers.Nullable.Samples.NullableDisableNotAllowed
+            {
+                public class MultipleNestedNullableDisable
+                {
+                    private static void TestFunc(string text)
+                    {
+                        Console.WriteLine(text);
+                    }
+
+                    private class Program
+                    {
+                        private static void Main(string[] args)
+                        {
+                            var testClass = new MultipleNestedNullableDisable();
+                                #nullable disable
+                            TestFunc("Hello, Roslyn!");
+                        }
+                    }
+                }
+            }
+            """);
 
         DiagnosticResult diagnostic1 = Diagnostic(NullableDisableNotAllowedAnalyzer.Descriptor)
             .WithLocation(sourceFile.FilePath, 1, 1);

@@ -11,11 +11,21 @@ public class MakeTypePartialCodeFixTests : CodeFixTestBase<TypeMustBePartialAnal
     [Fact]
     public async Task ShouldMakeTypePartial_WhenDiagnosticReported()
     {
-        SourceFile interfaceSource = await SourceFile.LoadAsync(
-            "SourceKit.Analyzers.MustBePartial.Samples/IPartialBase.cs");
+        var interfaceSource = SourceFile.CSharp("""
+            using SourceKit.Analyzers.Annotations.MustBePartial;
 
-        SourceFile sourceFile = await SourceFile.LoadAsync(
-            "SourceKit.Analyzers.MustBePartial.Samples/NonPartialDerivative.cs");
+            namespace SourceKit.Analyzers.MustBePartial.Samples;
+
+            [DerivativesMustBePartial]
+            public interface IPartialBase { }
+
+            """);
+
+        var sourceFile = SourceFile.CSharp("""
+            namespace SourceKit.Analyzers.MustBePartial.Samples;
+
+            public class NonPartialDerivative : IPartialBase { }
+            """);
 
         string fixedContent = sourceFile.Content.Replace("public class", "public partial class");
 

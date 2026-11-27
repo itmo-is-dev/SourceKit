@@ -13,8 +13,26 @@ public class RequiredValueAnalyzerTests : AnalyzerTestBase<RequiredValueAnalyzer
     [Fact]
     public async Task ShouldProduceError_WhenRequiredValueNotDefined()
     {
-        SourceFile usageFile = await SourceFile.LoadAsync(
-            "SourceKit.Generators.Builder.Samples/RequiredValue/UninitializedRequiredValueSample.cs");
+        SourceFile usageFile = SourceFile.CSharp("""
+            using System;
+            using SourceKit.Generators.Builder.Annotations;
+
+            namespace SourceKit.Sample.Generators;
+
+            public class UninitializedRequiredValueSample
+            {
+                public void A()
+                {
+                    var query = UninitializedRequiredValueSampleQuery.Build(x => x.WithId(Guid.NewGuid()));
+                }
+            }
+
+            [GenerateBuilder]
+            public partial record UninitializedRequiredValueSampleQuery(
+                Guid[] Ids,
+                [BuilderProperty(BuilderPropertyOptions.Required)] string Value,
+                string NotRequiredValue = "aboba");
+            """);
 
         DiagnosticResult diagnostic = AnalyzerVerifier
             .Diagnostic(RequiredValueAnalyzer.Descriptor)
@@ -33,8 +51,26 @@ public class RequiredValueAnalyzerTests : AnalyzerTestBase<RequiredValueAnalyzer
     [Fact]
     public async Task ShouldProduceNoError_WhenRequiredValueDefined()
     {
-        SourceFile usageFile = await SourceFile.LoadAsync(
-            "SourceKit.Generators.Builder.Samples/RequiredValue/InitializedRequiredValueSample.cs");
+        SourceFile usageFile = SourceFile.CSharp("""
+            using System;
+            using SourceKit.Generators.Builder.Annotations;
+
+            namespace SourceKit.Sample.Generators;
+
+            public class InitializedRequiredValueSample
+            {
+                public void A()
+                {
+                    var query = InitializedRequiredValueSampleQuery.Build(x => x.WithValue("aboba"));
+                }
+            }
+
+            [GenerateBuilder]
+            public partial record InitializedRequiredValueSampleQuery(
+                Guid[] Ids,
+                [BuilderProperty(BuilderPropertyOptions.Required)] string Value,
+                string NotRequiredValue = "aboba");
+            """);
 
         await AnalyzerTest
             .WithSource(usageFile)

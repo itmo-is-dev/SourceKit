@@ -11,11 +11,21 @@ public class TypesMustBePartialAnalyzerTests : GeneratorTestBase<TypeMustBeParti
     [Fact]
     public async Task ShouldReportDiagnostic_WhenTypeIsNotPartial()
     {
-        SourceFile sourceFile = await SourceFile.LoadAsync(
-            "SourceKit.Analyzers.MustBePartial.Samples/NonPartialDerivative.cs");
+        var sourceFile = SourceFile.CSharp("""
+            namespace SourceKit.Analyzers.MustBePartial.Samples;
 
-        SourceFile interfaceSource = await SourceFile.LoadAsync(
-            "SourceKit.Analyzers.MustBePartial.Samples/IPartialBase.cs");
+            public class NonPartialDerivative : IPartialBase { }
+            """);
+
+        var interfaceSource = SourceFile.CSharp("""
+            using SourceKit.Analyzers.Annotations.MustBePartial;
+
+            namespace SourceKit.Analyzers.MustBePartial.Samples;
+
+            [DerivativesMustBePartial]
+            public interface IPartialBase { }
+
+            """);
 
         DiagnosticResult diagnostic = Diagnostic(TypeMustBePartialAnalyzer.Descriptor)
             .WithLocation(sourceFile.FilePath, 3, 14)
@@ -34,8 +44,23 @@ public class TypesMustBePartialAnalyzerTests : GeneratorTestBase<TypeMustBeParti
     public async Task ShouldReportNoDiagnostic_WhenTypeIsPartial()
     {
         await GeneratorTest
-            .WithSource(await SourceFile.LoadAsync("SourceKit.Analyzers.MustBePartial.Samples/PartialDerivative.cs"))
-            .WithSource(await SourceFile.LoadAsync("SourceKit.Analyzers.MustBePartial.Samples/IPartialBase.cs"))
+            .WithSource(SourceFile.CSharp("""
+                namespace SourceKit.Analyzers.MustBePartial.Samples;
+
+                public partial class PartialDerivative : IPartialBase
+                {
+
+                }
+                """))
+            .WithSource(SourceFile.CSharp("""
+                using SourceKit.Analyzers.Annotations.MustBePartial;
+
+                namespace SourceKit.Analyzers.MustBePartial.Samples;
+
+                [DerivativesMustBePartial]
+                public interface IPartialBase { }
+
+                """))
             .WithAdditionalReference(typeof(DerivativesMustBePartialAttribute).Assembly)
             .Build()
             .RunAsync();

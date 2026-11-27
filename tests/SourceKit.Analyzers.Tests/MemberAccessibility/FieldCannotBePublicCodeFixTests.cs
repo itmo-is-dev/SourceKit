@@ -10,15 +10,25 @@ public class FieldCannotBePublicCodeFixTests : CodeFixTestBase<FieldCannotBePubl
     [Fact]
     public async Task ShouldMakePropertyPublic_WhenDiagnosticReported()
     {
-        SourceFile sourceFile = await SourceFile.LoadAsync(
-            "SourceKit.Analyzers.MemberAccessibility.Samples/PublicFieldTestCase.cs");
+        var sourceFile = SourceFile.CSharp("""
+            namespace SourceKit.Analyzers.MemberAccessibility.Samples;
 
-        SourceFile fixedSourceFile = await SourceFile.LoadAsync(
-            "SourceKit.Analyzers.MemberAccessibility.Samples/PublicFieldTestCase.Fixed.cs");
+            public class PublicFieldTestCase
+            {
+                public object? _publicField;
+            }
 
-        string fixedContent = fixedSourceFile.Content.Replace("PublicFieldTestCaseFixed", "PublicFieldTestCase");
+            """);
 
-        fixedSourceFile = sourceFile with { Content = fixedContent };
+        var fixedSourceFile = SourceFile.CSharp("""
+            namespace SourceKit.Analyzers.MemberAccessibility.Samples;
+
+            public class PublicFieldTestCase
+            {
+                private object? _publicField;
+            }
+
+            """);
 
         DiagnosticResult diagnostic = Diagnostic(FieldCannotBePublicAnalyzer.Descriptor)
             .WithLocation(sourceFile.FilePath, 5, 20)

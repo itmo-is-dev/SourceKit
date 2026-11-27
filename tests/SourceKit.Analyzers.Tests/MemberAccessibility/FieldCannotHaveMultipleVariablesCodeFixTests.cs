@@ -11,15 +11,27 @@ public class FieldCannotHaveMultipleVariablesCodeFixTests :
     [Fact]
     public async Task ShouldMakePropertyPublic_WhenDiagnosticReported()
     {
-        SourceFile sourceFile = await SourceFile.LoadAsync(
-            "SourceKit.Analyzers.MemberAccessibility.Samples/MultipleFieldsCase.cs");
+        var sourceFile = SourceFile.CSharp("""
+            namespace SourceKit.Analyzers.MemberAccessibility.Samples;
 
-        SourceFile fixedSourceFile = await SourceFile.LoadAsync(
-            "SourceKit.Analyzers.MemberAccessibility.Samples/MultipleFieldsCase.Fixed.cs");
+            public class MultipleFieldsCase
+            {
+                private object? _first, _second, _third;
+            }
 
-        string fixedContent = fixedSourceFile.Content.Replace("MultipleFieldsCaseFixed", "MultipleFieldsCase");
+            """);
 
-        fixedSourceFile = sourceFile with { Content = fixedContent };
+        var fixedSourceFile = SourceFile.CSharp("""
+            namespace SourceKit.Analyzers.MemberAccessibility.Samples;
+
+            public class MultipleFieldsCase
+            {
+                private object? _first;
+                private object? _second;
+                private object? _third;
+            }
+
+            """);
 
         DiagnosticResult diagnostic = Diagnostic(FieldCannotHaveMultipleVariablesAnalyzer.Descriptor)
             .WithLocation(sourceFile.FilePath, 5, 5);

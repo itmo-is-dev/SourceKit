@@ -10,8 +10,25 @@ public class ListForEachNotAllowedTests : GeneratorTestBase<ListForEachNotAllowe
     [Fact]
     public async Task ShouldReportNoDiagnostic_WhenNoListForEachExpressionsPresent()
     {
-        SourceFile sourceFile = await SourceFile.LoadAsync(
-            "SourceKit.Analyzers.Collections.Samples/ListForEachNotAllowed/NoListForEachStatementExample.cs");
+        var sourceFile = SourceFile.CSharp("""
+            using System;
+            using System.Collections.Generic;
+
+            namespace SourceKit.Analyzers.Collections.Samples.ListForEachNotAllowed;
+
+            public class NoListForEachStatementExample
+            {
+                public void DoSomething()
+                {
+                    var a = new List<int> { 1, 2, 3 };
+
+                    foreach (var element in a)
+                    {
+                        Console.WriteLine(element);
+                    }
+                }
+            }
+            """);
 
         await GeneratorTest
             .WithSource(sourceFile)
@@ -22,8 +39,26 @@ public class ListForEachNotAllowedTests : GeneratorTestBase<ListForEachNotAllowe
     [Fact]
     public async Task ShouldReportDiagnostic_WhenClassMethodContainsListForEachStatementWithLambdaBlock()
     {
-        SourceFile sourceFile = await SourceFile.LoadAsync(
-            "SourceKit.Analyzers.Collections.Samples/ListForEachNotAllowed/ListForEachStatementWithLambdaBlockExample.cs");
+        var sourceFile = SourceFile.CSharp("""
+            using System;
+            using System.Collections.Generic;
+
+            namespace SourceKit.Analyzers.Collections.Samples.ListForEachNotAllowed;
+
+            public class ListForEachStatementWithLambdaBlockExample
+            {
+                public void DoSomething()
+                {
+                    var a = new List<int> { 1, 2, 3 };
+
+                    a.ForEach(element =>
+                    {
+                        Console.WriteLine(element);
+                        Console.WriteLine(element / 2);
+                    });
+                }
+            }
+            """);
 
         DiagnosticResult diagnostic = Diagnostic(ListForEachNotAllowedAnalyzer.Descriptor)
             .WithLocation(sourceFile.FilePath, 12, 9)
@@ -39,8 +74,24 @@ public class ListForEachNotAllowedTests : GeneratorTestBase<ListForEachNotAllowe
     [Fact]
     public async Task ShouldReportDiagnostic_WhenClassMethodContainsListForEachStatementWithLambdaExpression()
     {
-        SourceFile sourceFile = await SourceFile.LoadAsync(
-            "SourceKit.Analyzers.Collections.Samples/ListForEachNotAllowed/ListForEachStatementWithLambdaExpressionExample.cs");
+        var sourceFile = SourceFile.CSharp("""
+            using System.Collections.Generic;
+
+            namespace SourceKit.Analyzers.Collections.Samples.ListForEachNotAllowed;
+
+            public class ListForEachStatementWithLambdaExpressionExample
+            {
+                public List<int> DoSomething()
+                {
+                    var a = new List<int> { 10, 20, 30 };
+                    var result = new List<int>();
+
+                    a.ForEach(element => result.Add(element / 2));
+
+                    return result;
+                }
+            }
+            """);
 
         DiagnosticResult diagnostic = Diagnostic(ListForEachNotAllowedAnalyzer.Descriptor)
             .WithLocation(sourceFile.FilePath, 12, 9)
@@ -56,8 +107,22 @@ public class ListForEachNotAllowedTests : GeneratorTestBase<ListForEachNotAllowe
     [Fact]
     public async Task ShouldReportDiagnostic_WhenClassMethodContainsListForEachStatementWithMemberAccessExpression()
     {
-        SourceFile sourceFile = await SourceFile.LoadAsync(
-            "SourceKit.Analyzers.Collections.Samples/ListForEachNotAllowed/ListForEachStatementWithMemberAccessExpressionExample.cs");
+        var sourceFile = SourceFile.CSharp("""
+            using System;
+            using System.Collections.Generic;
+
+            namespace SourceKit.Analyzers.Collections.Samples.ListForEachNotAllowed;
+
+            public class ListForEachStatementWithMemberAccessExpressionExample
+            {
+                public void DoSomething()
+                {
+                    var a = new List<int> { 1, 2, 3 };
+
+                    a.ForEach(Console.WriteLine);
+                }
+            }
+            """);
 
         DiagnosticResult diagnostic = Diagnostic(ListForEachNotAllowedAnalyzer.Descriptor)
             .WithLocation(sourceFile.FilePath, 12, 9)
@@ -73,8 +138,28 @@ public class ListForEachNotAllowedTests : GeneratorTestBase<ListForEachNotAllowe
     [Fact]
     public async Task ShouldReportDiagnostic_WhenClassMethodContainsListForEachStatementWithMethodLink()
     {
-        SourceFile sourceFile = await SourceFile.LoadAsync(
-            "SourceKit.Analyzers.Collections.Samples/ListForEachNotAllowed/ListForEachStatementWithMethodLinkExample.cs");
+        var sourceFile = SourceFile.CSharp("""
+            using System.Collections.Generic;
+
+            namespace SourceKit.Analyzers.Collections.Samples.ListForEachNotAllowed;
+
+            public class ListForEachStatementWithMethodLinkExample
+            {
+                private readonly List<int> _list = new();
+
+                public void DoSomething()
+                {
+                    var a = new List<int> { 13, 21, 32 };
+
+                    a.ForEach(AddToPrivateList);
+                }
+
+                private void AddToPrivateList(int element)
+                {
+                    _list.Add(element * 10);
+                }
+            }
+            """);
 
         DiagnosticResult diagnostic = Diagnostic(ListForEachNotAllowedAnalyzer.Descriptor)
             .WithLocation(sourceFile.FilePath, 13, 9)
@@ -90,8 +175,39 @@ public class ListForEachNotAllowedTests : GeneratorTestBase<ListForEachNotAllowe
     [Fact]
     public async Task ShouldReportDiagnostic_WhenClassMethodContainsSeveralListForEachExpressions()
     {
-        SourceFile sourceFile = await SourceFile.LoadAsync(
-            "SourceKit.Analyzers.Collections.Samples/ListForEachNotAllowed/ListForEachStatementComplexExample.cs");
+        var sourceFile = SourceFile.CSharp("""
+            using System;
+            using System.Collections.Generic;
+
+            namespace SourceKit.Analyzers.Collections.Samples.ListForEachNotAllowed;
+
+            public class ListForEachStatementComplexExample
+            {
+                private readonly List<int> _list = new();
+
+                public List<int> DoSomething()
+                {
+                    var a = new List<int> { 1, 2, 3 };
+                    var result = new List<int>();
+
+                    a.ForEach(element => result.Add(element * 123123));
+                    a.ForEach(element =>
+                    {
+                        result.Add(element * 123123);
+                        Console.WriteLine(element);
+                    });
+                    result.ForEach(Console.WriteLine);
+                    a.ForEach(AddToPrivateList);
+
+                    return result;
+                }
+
+                private void AddToPrivateList(int element)
+                {
+                    _list.Add(element * 2);
+                }
+            }
+            """);
 
         DiagnosticResult lambdaWithExpressionDiagnostic = Diagnostic(ListForEachNotAllowedAnalyzer.Descriptor)
             .WithLocation(sourceFile.FilePath, 15, 9)

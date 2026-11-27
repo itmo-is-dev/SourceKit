@@ -23,11 +23,4 @@
         <ProjectReference Include="..\SourceKit.Tests.Common\SourceKit.Tests.Common.csproj"/>
     </ItemGroup>
 
-    <ItemGroup>
-        <Content Include="..\..\samples\generators\SourceKit.Generators.Builder.Samples\**\*.cs"
-                 Exclude="..\..\samples\generators\SourceKit.Generators.Builder.Samples\obj\**"
-                 LinkBase="SourceKit.Generators.Builder.Samples\"
-                 CopyToOutputDirectory="Always"/>
-    </ItemGroup>
-
 </Project>

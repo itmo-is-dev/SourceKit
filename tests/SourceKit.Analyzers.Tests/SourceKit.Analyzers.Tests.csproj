@@ -23,31 +23,4 @@
         <ProjectReference Include="..\SourceKit.Tests.Common\SourceKit.Tests.Common.csproj" />
     </ItemGroup>
 
-    <ItemGroup>
-        <Content Include="..\..\samples\analyzers\SourceKit.Analyzers.Collections.Samples\**\*.cs"
-                 Exclude="..\..\samples\analyzers\SourceKit.Analyzers.Collections.Samples\obj\**"
-                 LinkBase="SourceKit.Analyzers.Collections.Samples\"
-                 CopyToOutputDirectory="PreserveNewest"/>
-
-        <Content Include="..\..\samples\analyzers\SourceKit.Analyzers.Enumerable.Samples\**\*.cs"
-                 Exclude="..\..\samples\analyzers\SourceKit.Analyzers.Enumerable.Samples\obj\**"
-                 LinkBase="SourceKit.Analyzers.Enumerable.Samples\"
-                 CopyToOutputDirectory="PreserveNewest"/>
-
-        <Content Include="..\..\samples\analyzers\SourceKit.Analyzers.MemberAccessibility.Samples\**\*.cs"
-                 Exclude="..\..\samples\analyzers\SourceKit.Analyzers.MemberAccessibility.Samples\obj\**"
-                 LinkBase="SourceKit.Analyzers.MemberAccessibility.Samples\"
-                 CopyToOutputDirectory="PreserveNewest"/>
-
-        <Content Include="..\..\samples\analyzers\SourceKit.Analyzers.MustBePartial.Samples\**\*.cs"
-                 Exclude="..\..\samples\analyzers\SourceKit.Analyzers.MustBePartial.Samples\obj\**"
-                 LinkBase="SourceKit.Analyzers.MustBePartial.Samples\"
-                 CopyToOutputDirectory="PreserveNewest"/>
-
-        <Content Include="..\..\samples\analyzers\SourceKit.Analyzers.Nullable.Samples\**\*.cs"
-                 Exclude="..\..\samples\analyzers\SourceKit.Analyzers.Nullable.Samples\obj\**"
-                 LinkBase="SourceKit.Analyzers.Nullable.Samples\"
-                 CopyToOutputDirectory="PreserveNewest"/>
-    </ItemGroup>
-
 </Project>

@@ -10,8 +10,15 @@ public class PropertyCannotBePrivateAnalyzerTests : GeneratorTestBase<PropertyCa
     [Fact]
     public async Task ShouldReportDiagnostic_WhenPropertyIsPrivate()
     {
-        SourceFile sourceFile = await SourceFile.LoadAsync(
-            "SourceKit.Analyzers.MemberAccessibility.Samples/PrivatePropertyCase.cs");
+        var sourceFile = SourceFile.CSharp("""
+            namespace SourceKit.Analyzers.MemberAccessibility.Samples;
+
+            public class PrivatePropertyCase
+            {
+                private object? PrivateProperty { get; }
+            }
+
+            """);
 
         DiagnosticResult diagnostic = Diagnostic(PropertyCannotBePrivateAnalyzer.Descriptor)
             .WithLocation(sourceFile.FilePath, 5, 5)

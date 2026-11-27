@@ -10,8 +10,15 @@ public class FieldCannotHaveMultipleVariablesAnalyzerTests : GeneratorTestBase<F
     [Fact]
     public async Task ShouldReportDiagnostic_WhenMultipleFields()
     {
-        SourceFile sourceFile = await SourceFile
-            .LoadAsync("SourceKit.Analyzers.MemberAccessibility.Samples/MultipleFieldsCase.cs");
+        var sourceFile = SourceFile.CSharp("""
+            namespace SourceKit.Analyzers.MemberAccessibility.Samples;
+
+            public class MultipleFieldsCase
+            {
+                private object? _first, _second, _third;
+            }
+
+            """);
 
         DiagnosticResult diagnostic = Diagnostic(FieldCannotHaveMultipleVariablesAnalyzer.Descriptor)
             .WithLocation(sourceFile.FilePath, 5, 5);
