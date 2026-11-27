@@ -20,27 +20,11 @@
     </PropertyGroup>
 
     <ItemGroup>
-        <PackageReference Include="FluentChaining" GeneratePathProperty="true">
-            <PrivateAssets Condition="'$(Configuration)' == 'Release'">all</PrivateAssets>
-        </PackageReference>
-
-        <PackageReference Include="Microsoft.Bcl.AsyncInterfaces" GeneratePathProperty="true">
-            <PrivateAssets Condition="'$(Configuration)' == 'Release'">all</PrivateAssets>
-        </PackageReference>
-
         <PackageReference Include="Humanizer.Core" GeneratePathProperty="true">
             <PrivateAssets Condition="'$(Configuration)' == 'Release'">all</PrivateAssets>
         </PackageReference>
 
         <PackageReference Include="Humanizer.Core.uk" GeneratePathProperty="true">
-            <PrivateAssets Condition="'$(Configuration)' == 'Release'">all</PrivateAssets>
-        </PackageReference>
-
-        <PackageReference Include="Microsoft.Extensions.DependencyInjection" GeneratePathProperty="true">
-            <PrivateAssets Condition="'$(Configuration)' == 'Release'">all</PrivateAssets>
-        </PackageReference>
-
-        <PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" GeneratePathProperty="true">
             <PrivateAssets Condition="'$(Configuration)' == 'Release'">all</PrivateAssets>
         </PackageReference>
     </ItemGroup>
@@ -52,13 +36,8 @@
     <ItemGroup>
         <None Include="$(OutputPath)\$(AssemblyName).dll" Pack="true" PackagePath="analyzers/dotnet/cs" Visible="false"/>
 
-        <None Include="$(PkgFluentChaining)\lib\netstandard2.0\*.dll" Pack="true" PackagePath="analyzers/dotnet/cs" Visible="false"/>
-        <None Include="$(PkgMicrosoft_Bcl_AsyncInterfaces)\lib\netstandard2.0\*.dll" Pack="true" PackagePath="analyzers/dotnet/cs" Visible="false"/>
         <None Include="$(PkgHumanizer_Core)\lib\netstandard2.0\*.dll" Pack="true" PackagePath="analyzers/dotnet/cs" Visible="false"/>
         <None Include="$(PkgHumanizer_Core_uk)\lib\netstandard2.0\uk\*.dll" Pack="true" PackagePath="analyzers/dotnet/cs" Visible="false"/>
-
-        <None Include="$(PkgMicrosoft_Extensions_DependencyInjection)\lib\netstandard2.0\*.dll" Pack="true" PackagePath="analyzers/dotnet/cs" Visible="false"/>
-        <None Include="$(PkgMicrosoft_Extensions_DependencyInjection_Abstractions)\lib\netstandard2.0\*.dll" Pack="true" PackagePath="analyzers/dotnet/cs" Visible="false"/>
     </ItemGroup>
 
 </Project>
