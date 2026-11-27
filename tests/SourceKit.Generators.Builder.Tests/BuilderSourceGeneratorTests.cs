@@ -1,4 +1,4 @@
-using System.Text;
+using System.Diagnostics.CodeAnalysis;
 using System.Text.RegularExpressions;
 using SourceKit.Generators.Builder.Annotations;
 using SourceKit.Generators.Builder.Generators;
@@ -11,15 +11,12 @@ namespace SourceKit.Generators.Builder.Tests;
 public class BuilderSourceGeneratorTests : GeneratorTestBase<IncrementalBuilderGenerator>
 {
     private const string MethodImplAttribute = "[global::System.Runtime.CompilerServices.MethodImpl(global::System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]";
-    private string InitializesPropertyAttribute(string propertyName) => $"[InitializesPropertyAttribute(nameof({propertyName}))]";
+    private string InitializesPropertyAttribute([StringSyntax("csharp")] string propertyName) => $"[InitializesPropertyAttribute(nameof({propertyName}))]";
 
     [Fact]
     public async Task Generate_ShouldBeCorrect_WhenGeneratedFromSimpleUnaryAndCollectionProperties()
     {
-        var modelSource = new SourceFile(
-            Name: "Model.cs",
-            Encoding: Encoding.UTF8,
-            Content: """
+        var modelSource = SourceFile.CSharp("""
             using SourceKit.Generators.Builder.Annotations;
             using System.Collections.Generic;
             
@@ -128,9 +125,7 @@ public class BuilderSourceGeneratorTests : GeneratorTestBase<IncrementalBuilderG
     [Fact]
     public async Task Generate_ShouldCache_WhenOutsideFileChanged()
     {
-        var modelSource = new SourceFile(
-            Name: "Model.cs",
-            Content: """
+        var modelSource = SourceFile.CSharp("""
             using SourceKit.Generators.Builder.Annotations;
             
             namespace TestNamespace;
@@ -139,9 +134,7 @@ public class BuilderSourceGeneratorTests : GeneratorTestBase<IncrementalBuilderG
             public partial record Model(int UnaryValue);
             """);
 
-        var outsideChangedSource = new SourceFile(
-            Name: "Other.cs",
-            Content: "public record Other;");
+        var outsideChangedSource = SourceFile.CSharp("public record Other;");
 
         var generatedSource = new SourceFile(
             Name: "SourceKit.Generators.Builder.Model.g.cs",
@@ -191,10 +184,7 @@ public class BuilderSourceGeneratorTests : GeneratorTestBase<IncrementalBuilderG
     [Fact]
     public async Task Generate_ShouldBeCorrect_WhenModelInGlobalNamespace()
     {
-        var modelSource = new SourceFile(
-            Name: "Model.cs",
-            Encoding: Encoding.UTF8,
-            Content: """
+        var modelSource = SourceFile.CSharp("""
             using SourceKit.Generators.Builder.Annotations;
             
             [GenerateBuilder]
@@ -246,10 +236,7 @@ public class BuilderSourceGeneratorTests : GeneratorTestBase<IncrementalBuilderG
     [Fact]
     public async Task Generate_ShouldBeCorrect_WhenGeneratedFromConstructorParameterProperties()
     {
-        var modelSource = new SourceFile(
-            Name: "Model.cs",
-            Encoding: Encoding.UTF8,
-            Content: """
+        var modelSource = SourceFile.CSharp("""
             using SourceKit.Generators.Builder.Annotations;
             
             namespace TestNamespace;
@@ -325,10 +312,7 @@ public class BuilderSourceGeneratorTests : GeneratorTestBase<IncrementalBuilderG
     [Fact]
     public async Task Generate_ShouldBeCorrect_WhenGeneratedFromExposedProperties()
     {
-        var modelSource = new SourceFile(
-            Name: "Model.cs",
-            Encoding: Encoding.UTF8,
-            Content: """
+        var modelSource = SourceFile.CSharp("""
             using SourceKit.Generators.Builder.Annotations;
             
             namespace TestNamespace;
@@ -407,10 +391,7 @@ public class BuilderSourceGeneratorTests : GeneratorTestBase<IncrementalBuilderG
     [Fact]
     public async Task Generate_ShouldBeCorrect_WhenGeneratedFromCollectionPropertyAllowingDuplicates()
     {
-        var modelSource = new SourceFile(
-            Name: "Model.cs",
-            Encoding: Encoding.UTF8,
-            Content: """
+        var modelSource = SourceFile.CSharp("""
             using SourceKit.Generators.Builder.Annotations;
             
             namespace TestNamespace;
@@ -477,10 +458,7 @@ public class BuilderSourceGeneratorTests : GeneratorTestBase<IncrementalBuilderG
     [Fact]
     public async Task Generate_ShouldBeCorrect_WhenGeneratedFromNotCopiedCollectionProperty()
     {
-        var modelSource = new SourceFile(
-            Name: "Model.cs",
-            Encoding: Encoding.UTF8,
-            Content: """
+        var modelSource = SourceFile.CSharp("""
             using SourceKit.Generators.Builder.Annotations;
             using System.Collections.Generic;
             
@@ -545,7 +523,7 @@ public class BuilderSourceGeneratorTests : GeneratorTestBase<IncrementalBuilderG
             .RunAsync();
     }
 
-    private static string WrapInGeneratorTrivia(string content)
+    private static string WrapInGeneratorTrivia([StringSyntax("csharp")] string content)
     {
         content = $"""
         // <auto-generated>

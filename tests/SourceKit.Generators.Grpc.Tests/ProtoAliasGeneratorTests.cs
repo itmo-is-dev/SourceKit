@@ -13,18 +13,13 @@ public class ProtoAliasGeneratorTests : GeneratorTestBase<ProtoMessageAliasGener
     [Fact]
     public async Task ProtoMessageConstructorGenerator_ShouldGenerateCorrectConstructor()
     {
-        var protoSource = new SourceFile(
-            Name: "Model.cs",
-            Content: """
+        var protoSource = SourceFile.CSharp("""
             namespace My;
             
             public class Model : global::Google.Protobuf.IMessage<Model>;
-            """,
-            Encoding: Encoding.UTF8);
+            """);
 
-        var usageSource = new SourceFile(
-            Name: "Client.cs",
-            Content: """
+        var usageSource = SourceFile.CSharp("""
             namespace My;
             
             public class Client
@@ -34,12 +29,9 @@ public class ProtoAliasGeneratorTests : GeneratorTestBase<ProtoMessageAliasGener
                     var a = new ProtoModel();
                 }
             }
-            """,
-            Encoding: Encoding.UTF8);
+            """);
         
-        var modifiedUsageSource = new SourceFile(
-            Name: "Client.cs",
-            Content: """
+        var modifiedUsageSource = SourceFile.CSharp("""
             namespace My;
             
             public class Client
@@ -50,8 +42,7 @@ public class ProtoAliasGeneratorTests : GeneratorTestBase<ProtoMessageAliasGener
                     var b = new ProtoModel();
                 }
             }
-            """,
-            Encoding: Encoding.UTF8);
+            """);
 
         var aliasSource = new SourceFile(
             Name: """

@@ -11,14 +11,12 @@ public class DoNotEnumerateCollectionInLinqChainAnalyzerTests
     [Fact]
     public async Task ShouldNotReportDiagnostics_WhenNoLinqMethodsUsedAfterTerminalMethods()
     {
-        var sourceFile = new SourceFile(
-            Name: "Program.cs",
-            Content: """
+        var sourceFile = SourceFile.CSharp("""
             using System;
             using System.Collections.Generic;
             using System.Linq;
             
-            class Program
+            public class Program
             {
                 static void Main(string[] args)
                 {
@@ -40,13 +38,11 @@ public class DoNotEnumerateCollectionInLinqChainAnalyzerTests
     [Fact]
     public async Task ShouldReportDiagnostic_WhenLinqMethodUsedAfterToList()
     {
-        var sourceFile = new SourceFile(
-            Name: "Program.cs",
-            Content: """
+        var sourceFile = SourceFile.CSharp("""
             using System;
             using System.Collections.Generic;
             using System.Linq;
-            class Program
+            public class Program
             {
                 static void Main(string[] args)
                 {
@@ -73,13 +69,10 @@ public class DoNotEnumerateCollectionInLinqChainAnalyzerTests
     [Fact]
     public async Task ShouldReportDiagnostic_WhenLinqMethodUsedAfterToLookup()
     {
-        var sourceFile = new SourceFile(
-            Name: "Program.cs",
-            Content:
-            """
+        var sourceFile = SourceFile.CSharp("""
             using System.Collections.Generic;
             using System.Linq;
-            class Program
+            public class Program
             {
                 private class Comparer<T> : IEqualityComparer<T>
                 {
@@ -118,14 +111,11 @@ public class DoNotEnumerateCollectionInLinqChainAnalyzerTests
     [Fact]
     public async Task ShouldReportDiagnostic_WhenLinqMethodUsedAfterToArray()
     {
-        var sourceFile = new SourceFile(
-            Name: "Program.cs",
-            Content:
-            """
+        var sourceFile = SourceFile.CSharp("""
             using System;
             using System.Collections.Generic;
             using System.Linq;
-            class Program
+            public class Program
             {
                 static void Main(string[] args)
                 {

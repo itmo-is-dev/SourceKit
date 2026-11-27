@@ -15,7 +15,7 @@ public class DeclarationCouldBeConvertedToPropertyTests : GeneratorTestBase<
     [Fact]
     public async Task ShouldReportNoDiagnostic_WhenPublicPropertyDeclared()
     {
-        var sourceFile = SourceFile.FromContent("""
+        var sourceFile = SourceFile.CSharp("""
         public class PublicProperty
         {
             public string Field { get; set; }
@@ -31,7 +31,7 @@ public class DeclarationCouldBeConvertedToPropertyTests : GeneratorTestBase<
     [Fact]
     public async Task ShouldReportNoDiagnostic_WhenPrivateFieldWithNoGetterAndSetterDeclared()
     {
-        var sourceFile = SourceFile.FromContent("""
+        var sourceFile = SourceFile.CSharp("""
         public class PrivateFieldWithoutMethods
         {
             private string test;
@@ -52,7 +52,7 @@ public class DeclarationCouldBeConvertedToPropertyTests : GeneratorTestBase<
     [Fact]
     public async Task ShouldReportDiagnostic_WhenPrivateFieldWithGetterAndSetterDeclared()
     {
-        var sourceFile = SourceFile.FromContent("""
+        var sourceFile = SourceFile.CSharp("""
         public class OneField
         {
             private string _field = "10";
@@ -90,7 +90,7 @@ public class DeclarationCouldBeConvertedToPropertyTests : GeneratorTestBase<
     [Fact]
     public async Task ShouldReportDiagnostic_WhenFieldHasUnderscorePrefix()
     {
-        var sourceFile = SourceFile.FromContent("""
+        var sourceFile = SourceFile.CSharp("""
         public class UnderscoreNameField
         {
             private readonly string _field;
@@ -117,7 +117,7 @@ public class DeclarationCouldBeConvertedToPropertyTests : GeneratorTestBase<
     [Fact]
     public async Task ShouldReportDiagnostic_WhenGetterAndSetterMethodsHasExpressionBody()
     {
-        var sourceFile = SourceFile.FromContent("""
+        var sourceFile = SourceFile.CSharp("""
         public class ExpressionBodyMethodsField
         {
             private string field;

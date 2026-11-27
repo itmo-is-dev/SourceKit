@@ -12,12 +12,10 @@ public class RemoveTerminalOperationCodeFixProviderTests : CodeFixTestBase<
     [Fact]
     public async Task ShouldRemoveTerminalOperation_WhenLinqUsedAfterTerminationMethods()
     {
-        var sourceFile = new SourceFile(
-            Name: "Program.cs",
-            Content: """
+        var sourceFile = SourceFile.CSharp("""
             using System.Collections.Generic;
             using System.Linq;
-            class Program
+            public class Program
             {
                 private class Comparer<T> : IEqualityComparer<T>
                 {
@@ -41,12 +39,10 @@ public class RemoveTerminalOperationCodeFixProviderTests : CodeFixTestBase<
             }
             """);
 
-        var fixedSource = new SourceFile(
-            Name: "Program.cs",
-            Content: """
+        var fixedSource = SourceFile.CSharp("""
             using System.Collections.Generic;
             using System.Linq;
-            class Program
+            public class Program
             {
                 private class Comparer<T> : IEqualityComparer<T>
                 {

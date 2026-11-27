@@ -54,10 +54,7 @@ public class ProtoMessageConstructorGeneratorOldTests : GeneratorTestBase<ProtoM
             """,
             Encoding: Encoding.UTF8);
 
-        var addedSource = new SourceFile(
-            Name: "Added.cs",
-            Content: "public class A;",
-            Encoding: Encoding.UTF8);
+        var addedSource = SourceFile.CSharp("public class A;");
 
         await GeneratorTest
             .WithSources(compiledProtoSources)

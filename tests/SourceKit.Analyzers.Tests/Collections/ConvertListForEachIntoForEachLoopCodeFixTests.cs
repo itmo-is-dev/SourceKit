@@ -1,4 +1,5 @@
-﻿using Microsoft.CodeAnalysis.Testing;
+﻿using System.Text;
+using Microsoft.CodeAnalysis.Testing;
 using SourceKit.Analyzers.Collections;
 using SourceKit.Tests.Common;
 using SourceKit.Tests.Common.TestBases;
@@ -15,9 +16,7 @@ public class ConvertListForEachIntoForEachLoopCodeFixTests : CodeFixTestBase<
         SourceFile sourceFile = await SourceFile.LoadAsync(
             "SourceKit.Analyzers.Collections.Samples/ListForEachNotAllowed/ListForEachStatementWithLambdaBlockExample.cs");
 
-        var fixedFile = new SourceFile(
-            Name: "ListForEachStatementWithLambdaBlockExample.cs",
-            Content: """
+        var fixedFile = SourceFile.CSharp("""
             using System;
             using System.Collections.Generic;
 
@@ -56,9 +55,7 @@ public class ConvertListForEachIntoForEachLoopCodeFixTests : CodeFixTestBase<
         SourceFile sourceFile = await SourceFile.LoadAsync(
             "SourceKit.Analyzers.Collections.Samples/ListForEachNotAllowed/ListForEachStatementWithLambdaExpressionExample.cs");
 
-        var fixedFile = new SourceFile(
-            Name: "ListForEachStatementWithLambdaExpressionExample.cs",
-            Content: """
+        var fixedFile = SourceFile.CSharp("""
             using System.Collections.Generic;
 
             namespace SourceKit.Analyzers.Collections.Samples.ListForEachNotAllowed;
@@ -98,9 +95,7 @@ public class ConvertListForEachIntoForEachLoopCodeFixTests : CodeFixTestBase<
         SourceFile sourceFile = await SourceFile.LoadAsync(
             "SourceKit.Analyzers.Collections.Samples/ListForEachNotAllowed/ListForEachStatementWithMemberAccessExpressionExample.cs");
 
-        var fixedFile = new SourceFile(
-            Name: "ListForEachStatementWithMemberAccessExpressionExample.cs",
-            Content: """
+        var fixedFile = SourceFile.CSharp("""
             using System;
             using System.Collections.Generic;
 
@@ -138,9 +133,7 @@ public class ConvertListForEachIntoForEachLoopCodeFixTests : CodeFixTestBase<
         SourceFile sourceFile = await SourceFile.LoadAsync(
             "SourceKit.Analyzers.Collections.Samples/ListForEachNotAllowed/ListForEachStatementWithMethodLinkExample.cs");
 
-        var fixedFile = new SourceFile(
-            Name: "ListForEachStatementWithMethodLinkExample.cs",
-            Content: """
+        var fixedFile = SourceFile.CSharp("""
             using System.Collections.Generic;
 
             namespace SourceKit.Analyzers.Collections.Samples.ListForEachNotAllowed;
