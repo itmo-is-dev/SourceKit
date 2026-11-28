@@ -44,6 +44,7 @@ public class JokeExampleWithVariableDeclarations
         
         var upperJokeFirstCringeCompilation =
             GetJokeClass(instanceNumber)!.GetJoke(jokeNumber)!.ToUpper().ToUpper().ToUpper();
+
         var upperJokeSecondCringeCompilation =
             jokeInstance.GetJoke(jokeNumber)!.ToUpper().ToUpper()!.ToUpper();
         

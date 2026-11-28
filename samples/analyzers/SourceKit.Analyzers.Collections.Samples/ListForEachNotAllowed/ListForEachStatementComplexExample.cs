@@ -13,11 +13,13 @@ public class ListForEachStatementComplexExample
         var result = new List<int>();
 
         a.ForEach(element => result.Add(element * 123123));
+
         a.ForEach(element =>
         {
             result.Add(element * 123123);
             Console.WriteLine(element);
         });
+
         result.ForEach(Console.WriteLine);
         a.ForEach(AddToPrivateList);
 
