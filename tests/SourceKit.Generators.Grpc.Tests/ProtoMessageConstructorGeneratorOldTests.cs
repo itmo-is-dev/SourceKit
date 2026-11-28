@@ -56,12 +56,11 @@ public class ProtoMessageConstructorGeneratorOldTests : GeneratorTestBase<ProtoM
 
         var addedSource = SourceFile.CSharp("public class A;");
 
-        await GeneratorTest
-            .WithSources(compiledProtoSources)
-            .WithGeneratedSource(generatedSource)
-            .WithAdditionalReference(typeof(IMessage).Assembly)
-            .WithDisabledDiagnostics("CS1701", "CS8019")
-            .Build()
-            .RunWithCacheVerificationAsync(addedSource);
+        WithSources(compiledProtoSources);
+        WithGeneratedSource(generatedSource);
+        WithAdditionalReference(typeof(IMessage).Assembly);
+        WithDisabledDiagnostics("CS1701", "CS8019");
+
+        await RunWithCacheVerificationAsync(addedSource);
     }
 }

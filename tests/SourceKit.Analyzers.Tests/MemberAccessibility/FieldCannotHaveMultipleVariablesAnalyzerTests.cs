@@ -1,4 +1,3 @@
-using Microsoft.CodeAnalysis.Testing;
 using SourceKit.Analyzers.MemberAccessibility;
 using SourceKit.Tests.Common;
 using SourceKit.Tests.Common.TestBases;
@@ -10,7 +9,7 @@ public class FieldCannotHaveMultipleVariablesAnalyzerTests : GeneratorTestBase<F
     [Fact]
     public async Task ShouldReportDiagnostic_WhenMultipleFields()
     {
-        var sourceFile = SourceFile.CSharp("""
+        SourceFile sourceFile = WithSource(SourceFile.CSharp("""
             namespace SourceKit.Analyzers.MemberAccessibility.Samples;
 
             public class MultipleFieldsCase
@@ -18,16 +17,13 @@ public class FieldCannotHaveMultipleVariablesAnalyzerTests : GeneratorTestBase<F
                 private object? _first, _second, _third;
             }
 
-            """);
+            """));
 
-        DiagnosticResult diagnostic = Diagnostic(FieldCannotHaveMultipleVariablesAnalyzer.Descriptor)
-            .WithLocation(sourceFile.FilePath, 5, 5);
+        WithExpectedDiagnostic(Diagnostic(FieldCannotHaveMultipleVariablesAnalyzer.Descriptor)
+            .WithLocation(sourceFile.FilePath, 5, 5));
 
-        await GeneratorTest
-            .WithSource(sourceFile)
-            .WithExpectedDiagnostic(diagnostic)
-            .WithDisabledDiagnostics("CS0169")
-            .Build()
-            .RunAsync();
+        WithDisabledDiagnostics("CS0169");
+
+        await RunAsync();
     }
 }

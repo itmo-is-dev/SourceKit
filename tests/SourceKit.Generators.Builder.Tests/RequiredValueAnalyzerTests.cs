@@ -13,7 +13,7 @@ public class RequiredValueAnalyzerTests : AnalyzerTestBase<RequiredValueAnalyzer
     [Fact]
     public async Task ShouldProduceError_WhenRequiredValueNotDefined()
     {
-        var usageFile = SourceFile.CSharp("""
+        SourceFile usageFile = WithSource(SourceFile.CSharp("""
             using System;
             using SourceKit.Generators.Builder.Annotations;
 
@@ -32,13 +32,12 @@ public class RequiredValueAnalyzerTests : AnalyzerTestBase<RequiredValueAnalyzer
                 Guid[] Ids,
                 [BuilderProperty(BuilderPropertyOptions.Required)] string Value,
                 string NotRequiredValue = "aboba");
-            """);
+            """));
 
         DiagnosticResult diagnostic = Diagnostic(RequiredValueAnalyzer.Descriptor)
             .WithLocation(usageFile.FilePath, 10, 21)
             .WithArguments("Value");
 
-        WithSource(usageFile);
         WithAdditionalReference(typeof(GenerateBuilderAttribute).Assembly);
         WithExpectedDiagnostic(diagnostic);
         WithSourceGenerator(new IncrementalBuilderGenerator());
@@ -49,7 +48,7 @@ public class RequiredValueAnalyzerTests : AnalyzerTestBase<RequiredValueAnalyzer
     [Fact]
     public async Task ShouldProduceNoError_WhenRequiredValueDefined()
     {
-        var usageFile = SourceFile.CSharp("""
+        WithSource(SourceFile.CSharp("""
             using System;
             using SourceKit.Generators.Builder.Annotations;
 
@@ -68,9 +67,8 @@ public class RequiredValueAnalyzerTests : AnalyzerTestBase<RequiredValueAnalyzer
                 Guid[] Ids,
                 [BuilderProperty(BuilderPropertyOptions.Required)] string Value,
                 string NotRequiredValue = "aboba");
-            """);
+            """));
 
-        WithSource(usageFile);
         WithAdditionalReference(typeof(GenerateBuilderAttribute).Assembly);
         WithSourceGenerator(new IncrementalBuilderGenerator());
 

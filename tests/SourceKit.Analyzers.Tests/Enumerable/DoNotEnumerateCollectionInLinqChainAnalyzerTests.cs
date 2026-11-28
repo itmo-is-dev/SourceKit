@@ -1,5 +1,4 @@
-﻿using Microsoft.CodeAnalysis.Testing;
-using SourceKit.Analyzers.Enumerable;
+﻿using SourceKit.Analyzers.Enumerable;
 using SourceKit.Tests.Common;
 using SourceKit.Tests.Common.TestBases;
 
@@ -11,7 +10,7 @@ public class DoNotEnumerateCollectionInLinqChainAnalyzerTests
     [Fact]
     public async Task ShouldNotReportDiagnostics_WhenNoLinqMethodsUsedAfterTerminalMethods()
     {
-        var sourceFile = SourceFile.CSharp("""
+        WithSource(SourceFile.CSharp("""
             using System;
             using System.Collections.Generic;
             using System.Linq;
@@ -27,18 +26,15 @@ public class DoNotEnumerateCollectionInLinqChainAnalyzerTests
                     return Enumerable.Range(1, 10);
                 }
             }
-            """);
+            """));
 
-        await GeneratorTest
-            .WithSource(sourceFile)
-            .Build()
-            .RunAsync();
+        await RunAsync();
     }
 
     [Fact]
     public async Task ShouldReportDiagnostic_WhenLinqMethodUsedAfterToList()
     {
-        var sourceFile = SourceFile.CSharp("""
+        SourceFile sourceFile = WithSource(SourceFile.CSharp("""
             using System;
             using System.Collections.Generic;
             using System.Linq;
@@ -53,23 +49,19 @@ public class DoNotEnumerateCollectionInLinqChainAnalyzerTests
                     return Enumerable.Range(1, 10);
                 }
             }
-            """);
+            """));
 
-        DiagnosticResult diagnostic = Diagnostic(DoNotEnumerateCollectionInLinqChainAnalyzer.Descriptor)
+        WithExpectedDiagnostic(Diagnostic(DoNotEnumerateCollectionInLinqChainAnalyzer.Descriptor)
             .WithLocation(sourceFile.Name, 8, 31)
-            .WithArguments("ToList");
+            .WithArguments("ToList"));
 
-        await GeneratorTest
-            .WithSource(sourceFile)
-            .WithExpectedDiagnostic(diagnostic)
-            .Build()
-            .RunAsync();
+        await RunAsync();
     }
 
     [Fact]
     public async Task ShouldReportDiagnostic_WhenLinqMethodUsedAfterToLookup()
     {
-        var sourceFile = SourceFile.CSharp("""
+        SourceFile sourceFile = WithSource(SourceFile.CSharp("""
             using System.Collections.Generic;
             using System.Linq;
             public class Program
@@ -94,24 +86,21 @@ public class DoNotEnumerateCollectionInLinqChainAnalyzerTests
                     return Enumerable.Range(1, 10);
                 }
             }
-            """);
+            """));
 
-        DiagnosticResult diagnostic = Diagnostic(DoNotEnumerateCollectionInLinqChainAnalyzer.Descriptor)
+        WithExpectedDiagnostic(Diagnostic(DoNotEnumerateCollectionInLinqChainAnalyzer.Descriptor)
             .WithLocation(sourceFile.FilePath, 18, 31)
-            .WithArguments("ToLookup");
+            .WithArguments("ToLookup"));
 
-        await GeneratorTest
-            .WithSource(sourceFile)
-            .WithExpectedDiagnostic(diagnostic)
-            .WithDisabledDiagnostics("CS8602")
-            .Build()
-            .RunAsync();
+        WithDisabledDiagnostics("CS8602");
+
+        await RunAsync();
     }
 
     [Fact]
     public async Task ShouldReportDiagnostic_WhenLinqMethodUsedAfterToArray()
     {
-        var sourceFile = SourceFile.CSharp("""
+        SourceFile sourceFile = WithSource(SourceFile.CSharp("""
             using System;
             using System.Collections.Generic;
             using System.Linq;
@@ -126,16 +115,12 @@ public class DoNotEnumerateCollectionInLinqChainAnalyzerTests
                     return Enumerable.Range(1, 10);
                 }
             }
-            """);
+            """));
 
-        DiagnosticResult diagnostic = Diagnostic(DoNotEnumerateCollectionInLinqChainAnalyzer.Descriptor)
+        WithExpectedDiagnostic(Diagnostic(DoNotEnumerateCollectionInLinqChainAnalyzer.Descriptor)
             .WithLocation(sourceFile.Name, 8, 31)
-            .WithArguments("ToArray");
+            .WithArguments("ToArray"));
 
-        await GeneratorTest
-            .WithSource(sourceFile)
-            .WithExpectedDiagnostic(diagnostic)
-            .Build()
-            .RunAsync();
+        await RunAsync();
     }
 }

@@ -1,4 +1,3 @@
-using Microsoft.CodeAnalysis.Testing;
 using SourceKit.Analyzers.Enumerable;
 using SourceKit.Tests.Common;
 using SourceKit.Tests.Common.TestBases;
@@ -10,7 +9,7 @@ public sealed class KeepSpreadOperatorSimpleAnalyzerTests : GeneratorTestBase<Ke
     [Fact]
     public async Task ShouldNotReportDiagnostic_WhenSpreadOperandsAreIdentifiers()
     {
-        var sourceFile = SourceFile.CSharp("""
+        WithSource(SourceFile.CSharp("""
             public class Model
             {
                 private readonly int[] _fallback = [1];
@@ -22,79 +21,63 @@ public sealed class KeepSpreadOperatorSimpleAnalyzerTests : GeneratorTestBase<Ke
                     return [values.Length, .. values, .. local, .. _fallback];
                 }
             }
-            """);
+            """));
 
-        await GeneratorTest
-            .WithSource(sourceFile)
-            .Build()
-            .RunAsync();
+        await RunAsync();
     }
 
     [Fact]
     public async Task ShouldReportDiagnostic_WhenSpreadOperandIsMethodCall()
     {
-        var sourceFile = SourceFile.CSharp("""
+        SourceFile sourceFile = WithSource(SourceFile.CSharp("""
             public class Model
             {
                 public int[] Copy() => [.. GetValues()];
 
                 private int[] GetValues() => [1];
             }
-            """);
+            """));
 
-        DiagnosticResult diagnostic = Diagnostic(KeepSpreadOperatorSimpleAnalyzer.Descriptor)
-            .WithSpan(sourceFile.FilePath, startLine: 3, startColumn: 29, endLine: 3, endColumn: 43);
+        WithExpectedDiagnostic(Diagnostic(KeepSpreadOperatorSimpleAnalyzer.Descriptor)
+            .WithSpan(sourceFile.FilePath, startLine: 3, startColumn: 29, endLine: 3, endColumn: 43));
 
-        await GeneratorTest
-            .WithSource(sourceFile)
-            .WithExpectedDiagnostic(diagnostic)
-            .Build()
-            .RunAsync();
+        await RunAsync();
     }
 
     [Fact]
     public async Task ShouldReportDiagnostic_WhenSpreadOperandIsQualifiedField()
     {
-        var sourceFile = SourceFile.CSharp("""
+        SourceFile sourceFile = WithSource(SourceFile.CSharp("""
             public class Model
             {
                 private readonly int[] _values = [1];
 
                 public int[] Copy() => [.. this._values];
             }
-            """);
+            """));
 
-        DiagnosticResult diagnostic = Diagnostic(KeepSpreadOperatorSimpleAnalyzer.Descriptor)
-            .WithSpan(sourceFile.FilePath, startLine: 5, startColumn: 29, endLine: 5, endColumn: 44);
+        WithExpectedDiagnostic(Diagnostic(KeepSpreadOperatorSimpleAnalyzer.Descriptor)
+            .WithSpan(sourceFile.FilePath, startLine: 5, startColumn: 29, endLine: 5, endColumn: 44));
 
-        await GeneratorTest
-            .WithSource(sourceFile)
-            .WithExpectedDiagnostic(diagnostic)
-            .Build()
-            .RunAsync();
+        await RunAsync();
     }
 
     [Fact]
     public async Task ShouldReportDiagnosticForEachSpreadWithNonIdentifierOperand()
     {
-        var sourceFile = SourceFile.CSharp("""
+        SourceFile sourceFile = WithSource(SourceFile.CSharp("""
             public class Model
             {
                 public int[] Copy(int[][] values) => [.. values[0], .. (values[1])];
             }
-            """);
+            """));
 
-        DiagnosticResult elementAccess = Diagnostic(KeepSpreadOperatorSimpleAnalyzer.Descriptor)
-            .WithSpan(sourceFile.FilePath, startLine: 3, startColumn: 43, endLine: 3, endColumn: 55);
+        WithExpectedDiagnostic(Diagnostic(KeepSpreadOperatorSimpleAnalyzer.Descriptor)
+            .WithSpan(sourceFile.FilePath, startLine: 3, startColumn: 43, endLine: 3, endColumn: 55));
 
-        DiagnosticResult parenthesized = Diagnostic(KeepSpreadOperatorSimpleAnalyzer.Descriptor)
-            .WithSpan(sourceFile.FilePath, startLine: 3, startColumn: 57, endLine: 3, endColumn: 71);
+        WithExpectedDiagnostic(Diagnostic(KeepSpreadOperatorSimpleAnalyzer.Descriptor)
+            .WithSpan(sourceFile.FilePath, startLine: 3, startColumn: 57, endLine: 3, endColumn: 71));
 
-        await GeneratorTest
-            .WithSource(sourceFile)
-            .WithExpectedDiagnostic(elementAccess)
-            .WithExpectedDiagnostic(parenthesized)
-            .Build()
-            .RunAsync();
+        await RunAsync();
     }
 }

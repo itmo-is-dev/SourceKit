@@ -1,4 +1,3 @@
-using Microsoft.CodeAnalysis.Testing;
 using SourceKit.Analyzers.Annotations.MustBePartial;
 using SourceKit.Analyzers.MustBePartial;
 using SourceKit.Tests.Common;
@@ -11,13 +10,13 @@ public class TypesMustBePartialAnalyzerTests : GeneratorTestBase<TypeMustBeParti
     [Fact]
     public async Task ShouldReportDiagnostic_WhenTypeIsNotPartial()
     {
-        var sourceFile = SourceFile.CSharp("""
+        SourceFile sourceFile = WithSource(SourceFile.CSharp("""
             namespace SourceKit.Analyzers.MustBePartial.Samples;
 
             public class NonPartialDerivative : IPartialBase { }
-            """);
+            """));
 
-        var interfaceSource = SourceFile.CSharp("""
+        WithSource(SourceFile.CSharp("""
             using SourceKit.Analyzers.Annotations.MustBePartial;
 
             namespace SourceKit.Analyzers.MustBePartial.Samples;
@@ -25,44 +24,41 @@ public class TypesMustBePartialAnalyzerTests : GeneratorTestBase<TypeMustBeParti
             [DerivativesMustBePartial]
             public interface IPartialBase { }
 
-            """);
+            """));
 
-        DiagnosticResult diagnostic = Diagnostic(TypeMustBePartialAnalyzer.Descriptor)
+        WithAdditionalReference(typeof(DerivativesMustBePartialAttribute).Assembly);
+
+        WithExpectedDiagnostic(Diagnostic(TypeMustBePartialAnalyzer.Descriptor)
             .WithLocation(sourceFile.FilePath, 3, 14)
-            .WithArguments("NonPartialDerivative");
+            .WithArguments("NonPartialDerivative"));
 
-        await GeneratorTest
-            .WithSource(sourceFile)
-            .WithSource(interfaceSource)
-            .WithAdditionalReference(typeof(DerivativesMustBePartialAttribute).Assembly)
-            .WithExpectedDiagnostic(diagnostic)
-            .Build()
-            .RunAsync();
+        await RunAsync();
     }
 
     [Fact]
     public async Task ShouldReportNoDiagnostic_WhenTypeIsPartial()
     {
-        await GeneratorTest
-            .WithSource(SourceFile.CSharp("""
-                namespace SourceKit.Analyzers.MustBePartial.Samples;
+        WithSource(SourceFile.CSharp("""
+            namespace SourceKit.Analyzers.MustBePartial.Samples;
 
-                public partial class PartialDerivative : IPartialBase
-                {
+            public partial class PartialDerivative : IPartialBase
+            {
 
-                }
-                """))
-            .WithSource(SourceFile.CSharp("""
-                using SourceKit.Analyzers.Annotations.MustBePartial;
+            }
+            """));
 
-                namespace SourceKit.Analyzers.MustBePartial.Samples;
+        WithSource(SourceFile.CSharp("""
+            using SourceKit.Analyzers.Annotations.MustBePartial;
 
-                [DerivativesMustBePartial]
-                public interface IPartialBase { }
+            namespace SourceKit.Analyzers.MustBePartial.Samples;
 
-                """))
-            .WithAdditionalReference(typeof(DerivativesMustBePartialAttribute).Assembly)
-            .Build()
-            .RunAsync();
+            [DerivativesMustBePartial]
+            public interface IPartialBase { }
+
+            """));
+
+        WithAdditionalReference(typeof(DerivativesMustBePartialAttribute).Assembly);
+
+        await RunAsync();
     }
 }

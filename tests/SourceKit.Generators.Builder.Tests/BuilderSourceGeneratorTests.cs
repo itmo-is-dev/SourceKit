@@ -114,12 +114,11 @@ public class BuilderSourceGeneratorTests : GeneratorTestBase<IncrementalBuilderG
             }
             """));
 
-        await GeneratorTest
-            .WithSource(modelSource)
-            .WithGeneratedSource(generatedSource)
-            .WithAdditionalReference(typeof(GenerateBuilderAttribute).Assembly)
-            .Build()
-            .RunAsync();
+        WithSource(modelSource);
+        WithGeneratedSource(generatedSource);
+        WithAdditionalReference(typeof(GenerateBuilderAttribute).Assembly);
+
+        await RunAsync();
     }
 
     [Fact]
@@ -173,12 +172,11 @@ public class BuilderSourceGeneratorTests : GeneratorTestBase<IncrementalBuilderG
             }
             """));
 
-        await GeneratorTest
-            .WithSource(modelSource)
-            .WithGeneratedSource(generatedSource)
-            .WithAdditionalReference(typeof(GenerateBuilderAttribute).Assembly)
-            .Build()
-            .RunWithTrackedStepsCacheVerificationAsync(["MapBuilderProperties"], outsideChangedSource);
+        WithSource(modelSource);
+        WithGeneratedSource(generatedSource);
+        WithAdditionalReference(typeof(GenerateBuilderAttribute).Assembly);
+
+        await RunWithTrackedStepsCacheVerificationAsync(["MapBuilderProperties"], outsideChangedSource);
     }
 
     [Fact]
@@ -225,12 +223,11 @@ public class BuilderSourceGeneratorTests : GeneratorTestBase<IncrementalBuilderG
             }
             """));
 
-        await GeneratorTest
-            .WithSource(modelSource)
-            .WithGeneratedSource(generatedSource)
-            .WithAdditionalReference(typeof(GenerateBuilderAttribute).Assembly)
-            .Build()
-            .RunAsync();
+        WithSource(modelSource);
+        WithGeneratedSource(generatedSource);
+        WithAdditionalReference(typeof(GenerateBuilderAttribute).Assembly);
+
+        await RunAsync();
     }
 
     [Fact]
@@ -301,12 +298,11 @@ public class BuilderSourceGeneratorTests : GeneratorTestBase<IncrementalBuilderG
             }
             """));
 
-        await GeneratorTest
-            .WithSource(modelSource)
-            .WithGeneratedSource(generatedSource)
-            .WithAdditionalReference(typeof(GenerateBuilderAttribute).Assembly)
-            .Build()
-            .RunAsync();
+        WithSource(modelSource);
+        WithGeneratedSource(generatedSource);
+        WithAdditionalReference(typeof(GenerateBuilderAttribute).Assembly);
+
+        await RunAsync();
     }
 
     [Fact]
@@ -380,12 +376,11 @@ public class BuilderSourceGeneratorTests : GeneratorTestBase<IncrementalBuilderG
             }
             """));
 
-        await GeneratorTest
-            .WithSource(modelSource)
-            .WithGeneratedSource(generatedSource)
-            .WithAdditionalReference(typeof(GenerateBuilderAttribute).Assembly)
-            .Build()
-            .RunAsync();
+        WithSource(modelSource);
+        WithGeneratedSource(generatedSource);
+        WithAdditionalReference(typeof(GenerateBuilderAttribute).Assembly);
+
+        await RunAsync();
     }
 
     [Fact]
@@ -447,12 +442,11 @@ public class BuilderSourceGeneratorTests : GeneratorTestBase<IncrementalBuilderG
             }
             """));
 
-        await GeneratorTest
-            .WithSource(modelSource)
-            .WithGeneratedSource(generatedSource)
-            .WithAdditionalReference(typeof(GenerateBuilderAttribute).Assembly)
-            .Build()
-            .RunAsync();
+        WithSource(modelSource);
+        WithGeneratedSource(generatedSource);
+        WithAdditionalReference(typeof(GenerateBuilderAttribute).Assembly);
+
+        await RunAsync();
     }
 
     [Fact]
@@ -515,12 +509,11 @@ public class BuilderSourceGeneratorTests : GeneratorTestBase<IncrementalBuilderG
             }
             """));
 
-        await GeneratorTest
-            .WithSource(modelSource)
-            .WithGeneratedSource(generatedSource)
-            .WithAdditionalReference(typeof(GenerateBuilderAttribute).Assembly)
-            .Build()
-            .RunAsync();
+        WithSource(modelSource);
+        WithGeneratedSource(generatedSource);
+        WithAdditionalReference(typeof(GenerateBuilderAttribute).Assembly);
+
+        await RunAsync();
     }
 
     private static string WrapInGeneratorTrivia([StringSyntax("csharp")] string content)

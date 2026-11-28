@@ -28,9 +28,10 @@ public abstract class AnalyzerTestBase<TAnalyzer> : CSharpAnalyzerTest<TAnalyzer
         return CSharpAnalyzerVerifier<TAnalyzer, DefaultVerifier>.Diagnostic(descriptor);
     }
 
-    protected void WithSource(SourceFile file)
+    protected SourceFile WithSource(SourceFile file)
     {
         TestState.Sources.Add(file.AsTestSource());
+        return file;
     }
 
     protected void WithAdditionalReference(Assembly assembly)

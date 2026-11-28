@@ -1,4 +1,3 @@
-using Microsoft.CodeAnalysis.Testing;
 using SourceKit.Analyzers.Enumerable;
 using SourceKit.Tests.Common;
 using SourceKit.Tests.Common.TestBases;
@@ -10,7 +9,7 @@ public class OfTypeMustUseDerivedTypeTests : GeneratorTestBase<OfTypeMustUseDeri
     [Fact]
     public async Task ShouldReportDiagnostic_WhenUsedWithNotDerivedType()
     {
-        var sourceFile = SourceFile.CSharp("""
+        SourceFile sourceFile = WithSource(SourceFile.CSharp("""
             using System.Collections.Generic;
             using System.Linq;
 
@@ -23,16 +22,12 @@ public class OfTypeMustUseDerivedTypeTests : GeneratorTestBase<OfTypeMustUseDeri
                     return a.OfType<int>();
                 }
             }
-            """);
+            """));
 
-        DiagnosticResult diagnostic = Diagnostic(OfTypeMustUseDerivedTypeAnalyzer.Descriptor)
+        WithExpectedDiagnostic(Diagnostic(OfTypeMustUseDerivedTypeAnalyzer.Descriptor)
             .WithLocation(sourceFile.FilePath, 10, 16)
-            .WithArguments(nameof(Int32), nameof(String));
+            .WithArguments(nameof(Int32), nameof(String)));
 
-        await GeneratorTest
-            .WithSource(sourceFile)
-            .WithExpectedDiagnostic(diagnostic)
-            .Build()
-            .RunAsync();
+        await RunAsync();
     }
 }

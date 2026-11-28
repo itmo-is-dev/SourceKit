@@ -1,4 +1,3 @@
-using Microsoft.CodeAnalysis.Testing;
 using SourceKit.Analyzers.MemberAccessibility;
 using SourceKit.Tests.Common;
 using SourceKit.Tests.Common.TestBases;
@@ -10,7 +9,7 @@ public class FieldCannotBePublicAnalyzerTests : GeneratorTestBase<FieldCannotBeP
     [Fact]
     public async Task ShouldReportDiagnostic_WhenFieldIsPublic()
     {
-        var sourceFile = SourceFile.CSharp("""
+        SourceFile sourceFile = WithSource(SourceFile.CSharp("""
             namespace SourceKit.Analyzers.MemberAccessibility.Samples;
 
             public class PublicFieldTestCase
@@ -18,16 +17,12 @@ public class FieldCannotBePublicAnalyzerTests : GeneratorTestBase<FieldCannotBeP
                 public object? _publicField;
             }
 
-            """);
+            """));
 
-        DiagnosticResult diagnostic = Diagnostic(FieldCannotBePublicAnalyzer.Descriptor)
+        WithExpectedDiagnostic(Diagnostic(FieldCannotBePublicAnalyzer.Descriptor)
             .WithLocation(sourceFile.FilePath, 5, 20)
-            .WithArguments("object?", "_publicField");
+            .WithArguments("object?", "_publicField"));
 
-        await GeneratorTest
-            .WithSource(sourceFile)
-            .WithExpectedDiagnostic(diagnostic)
-            .Build()
-            .RunAsync();
+        await RunAsync();
     }
 }

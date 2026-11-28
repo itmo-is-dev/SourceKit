@@ -1,5 +1,4 @@
-﻿using Microsoft.CodeAnalysis.Testing;
-using SourceKit.Analyzers.Nullable;
+﻿using SourceKit.Analyzers.Nullable;
 using SourceKit.Tests.Common;
 using SourceKit.Tests.Common.TestBases;
 
@@ -10,7 +9,7 @@ public class NullableDisableNotAllowedTests : GeneratorTestBase<NullableDisableN
     [Fact]
     public async Task ShouldReportDiagnostic_WhenNullableDisableIsUsed()
     {
-        var sourceFile = SourceFile.CSharp("""
+        SourceFile sourceFile = WithSource(SourceFile.CSharp("""
             #nullable disable
 
             namespace SourceKit.Analyzers.Nullable.Samples.NullableDisableNotAllowed;
@@ -19,22 +18,18 @@ public class NullableDisableNotAllowedTests : GeneratorTestBase<NullableDisableN
             {
 
             }
-            """);
+            """));
 
-        DiagnosticResult diagnostic = Diagnostic(NullableDisableNotAllowedAnalyzer.Descriptor)
-            .WithLocation(sourceFile.FilePath, 1, 1);
+        WithExpectedDiagnostic(Diagnostic(NullableDisableNotAllowedAnalyzer.Descriptor)
+            .WithLocation(sourceFile.FilePath, 1, 1));
 
-        await GeneratorTest
-            .WithSource(sourceFile)
-            .WithExpectedDiagnostic(diagnostic)
-            .Build()
-            .RunAsync();
+        await RunAsync();
     }
 
     [Fact]
     public async Task ShouldReportNoDiagnostic_WhenNullableEnableIsUsed()
     {
-        var sourceFile = SourceFile.CSharp("""
+        WithSource(SourceFile.CSharp("""
             #nullable enable
 
             namespace SourceKit.Analyzers.Nullable.Samples.NullableDisableNotAllowed;
@@ -43,18 +38,15 @@ public class NullableDisableNotAllowedTests : GeneratorTestBase<NullableDisableN
             {
 
             }
-            """);
+            """));
 
-        await GeneratorTest
-            .WithSource(sourceFile)
-            .Build()
-            .RunAsync();
+        await RunAsync();
     }
 
     [Fact]
     public async Task NullableDisableNotAllowed_ShouldReport2Diagnostics_WhenNullableDisableIsUsedTwice()
     {
-        var sourceFile = SourceFile.CSharp("""
+        SourceFile sourceFile = WithSource(SourceFile.CSharp("""
             #nullable disable
             using System;
 
@@ -78,19 +70,14 @@ public class NullableDisableNotAllowedTests : GeneratorTestBase<NullableDisableN
                     }
                 }
             }
-            """);
+            """));
 
-        DiagnosticResult diagnostic1 = Diagnostic(NullableDisableNotAllowedAnalyzer.Descriptor)
-            .WithLocation(sourceFile.FilePath, 1, 1);
+        WithExpectedDiagnostic(Diagnostic(NullableDisableNotAllowedAnalyzer.Descriptor)
+            .WithLocation(sourceFile.FilePath, 1, 1));
 
-        DiagnosticResult diagnostic2 = Diagnostic(NullableDisableNotAllowedAnalyzer.Descriptor)
-            .WithLocation(sourceFile.FilePath, 18, 21);
+        WithExpectedDiagnostic(Diagnostic(NullableDisableNotAllowedAnalyzer.Descriptor)
+            .WithLocation(sourceFile.FilePath, 18, 21));
 
-        await GeneratorTest
-            .WithSource(sourceFile)
-            .WithExpectedDiagnostic(diagnostic1)
-            .WithExpectedDiagnostic(diagnostic2)
-            .Build()
-            .RunAsync();
+        await RunAsync();
     }
 }

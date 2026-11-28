@@ -1,4 +1,3 @@
-using Microsoft.CodeAnalysis.Testing;
 using SourceKit.Analyzers.Collections;
 using SourceKit.Tests.Common;
 using SourceKit.Tests.Common.TestBases;
@@ -10,7 +9,7 @@ public class CollectionsTests : GeneratorTestBase<DictionaryKeyTypeMustImplement
     [Fact]
     public async Task DictionaryKeyType_ShouldReportDiagnostic_WhenTypeIsNotImplementEquatable()
     {
-        var sourceFile = SourceFile.CSharp("""
+        SourceFile sourceFile = WithSource(SourceFile.CSharp("""
             using System.Collections.Generic;
 
             namespace SourceKit.Analyzers.Collections.Samples.Dictionary;
@@ -19,23 +18,19 @@ public class CollectionsTests : GeneratorTestBase<DictionaryKeyTypeMustImplement
             {
                 public Dictionary<object, int> Sample { get; set; } = new();
             }
-            """);
+            """));
 
-        DiagnosticResult diagnostic = Diagnostic(DictionaryKeyTypeMustImplementEquatableAnalyzer.Descriptor)
+        WithExpectedDiagnostic(Diagnostic(DictionaryKeyTypeMustImplementEquatableAnalyzer.Descriptor)
             .WithLocation(sourceFile.FilePath, 7, 12)
-            .WithArguments("KeyTypeDoesNotImplementEquatable");
+            .WithArguments("KeyTypeDoesNotImplementEquatable"));
 
-        await GeneratorTest
-            .WithSource(sourceFile)
-            .WithExpectedDiagnostic(diagnostic)
-            .Build()
-            .RunAsync();
+        await RunAsync();
     }
 
     [Fact]
     public async Task DictionaryKeyType_ShouldNotReportDiagnostic_WhenKeyIsString()
     {
-        var sourceFile = SourceFile.CSharp("""
+        WithSource(SourceFile.CSharp("""
             using System.Collections.Generic;
 
             namespace SourceKit.Analyzers.Collections.Samples.Dictionary;
@@ -44,18 +39,15 @@ public class CollectionsTests : GeneratorTestBase<DictionaryKeyTypeMustImplement
             {
                 public Dictionary<string, string> Dict { get; set; } = new();
             }
-            """);
+            """));
 
-        await GeneratorTest
-            .WithSource(sourceFile)
-            .Build()
-            .RunAsync();
+        await RunAsync();
     }
 
     [Fact]
     public async Task DictionaryCustomKeyType_ShouldReportDiagnostic_WhenTypeImplementsOtherEquatable()
     {
-        var sourceFile = SourceFile.CSharp("""
+        SourceFile sourceFile = WithSource(SourceFile.CSharp("""
             using System;
             using System.Collections.Generic;
 
@@ -76,23 +68,19 @@ public class CollectionsTests : GeneratorTestBase<DictionaryKeyTypeMustImplement
                     public static Dictionary<KeyType, string> fjdkfj { get; } = new();
                 }
             }
-            """);
+            """));
 
-        DiagnosticResult diagnostic = Diagnostic(DictionaryKeyTypeMustImplementEquatableAnalyzer.Descriptor)
+        WithExpectedDiagnostic(Diagnostic(DictionaryKeyTypeMustImplementEquatableAnalyzer.Descriptor)
             .WithLocation(sourceFile.FilePath, 18, 23)
-            .WithArguments("CustomKeyTypeImplementsOtherEquatable");
+            .WithArguments("CustomKeyTypeImplementsOtherEquatable"));
 
-        await GeneratorTest
-            .WithSource(sourceFile)
-            .WithExpectedDiagnostic(diagnostic)
-            .Build()
-            .RunAsync();
+        await RunAsync();
     }
 
     [Fact]
     public async Task DictionaryKeyType_ShouldNotReportDiagnostic_WhenTypeImplementsEquatable()
     {
-        var sourceFile = SourceFile.CSharp("""
+        WithSource(SourceFile.CSharp("""
             using System.Collections.Generic;
 
             namespace SourceKit.Analyzers.Collections.Samples.Dictionary;
@@ -101,18 +89,15 @@ public class CollectionsTests : GeneratorTestBase<DictionaryKeyTypeMustImplement
             {
                 public Dictionary<int, string> Sample { get; set; } = new();
             }
-            """);
+            """));
 
-        await GeneratorTest
-            .WithSource(sourceFile)
-            .Build()
-            .RunAsync();
+        await RunAsync();
     }
 
     [Fact]
     public async Task DictionaryCustomKeyType_ShouldNotReportDiagnostic_WhenTypeImplementsEquatable()
     {
-        var customKeySourceFile = SourceFile.CSharp("""
+        WithSource(SourceFile.CSharp("""
             using System.Collections.Generic;
 
             namespace SourceKit.Analyzers.Collections.Samples.Dictionary;
@@ -121,9 +106,9 @@ public class CollectionsTests : GeneratorTestBase<DictionaryKeyTypeMustImplement
             {
                 public Dictionary<EquatableType, string> Custom { get; set; } = new();
             }
-            """);
+            """));
 
-        var equatableSourceFile = SourceFile.CSharp("""
+        WithSource(SourceFile.CSharp("""
             using System;
 
             namespace SourceKit.Analyzers.Collections.Samples.Dictionary;
@@ -147,19 +132,15 @@ public class CollectionsTests : GeneratorTestBase<DictionaryKeyTypeMustImplement
                     return other._field1 == _field1 && other._field2 == _field2;
                 }
             }
-            """);
+            """));
 
-        await GeneratorTest
-            .WithSource(customKeySourceFile)
-            .WithSource(equatableSourceFile)
-            .Build()
-            .RunAsync();
+        await RunAsync();
     }
 
     [Fact]
     public async Task DictionaryKeyType_ShouldNotReportDiagnostic_WhenTypeIsEmpty()
     {
-        var sourceFile = SourceFile.CSharp("""
+        WithSource(SourceFile.CSharp("""
             using System;
             using System.Collections.Generic;
 
@@ -169,18 +150,15 @@ public class CollectionsTests : GeneratorTestBase<DictionaryKeyTypeMustImplement
             {
                 private Type _dictionary = typeof(Dictionary<,>);
             }
-            """);
+            """));
 
-        await GeneratorTest
-            .WithSource(sourceFile)
-            .Build()
-            .RunAsync();
+        await RunAsync();
     }
 
     [Fact]
     public async Task DictionaryInheritedCustomKeyType_ShouldNotReportDiagnostic_WhenTypeImplementsEquatable()
     {
-        var sourceFile = SourceFile.CSharp("""
+        WithSource(SourceFile.CSharp("""
             using System;
             using System.Collections.Generic;
 
@@ -203,18 +181,15 @@ public class CollectionsTests : GeneratorTestBase<DictionaryKeyTypeMustImplement
                     public static Dictionary<Derived, string> Dict { get; } = new();
                 }
             }
-            """);
+            """));
 
-        await GeneratorTest
-            .WithSource(sourceFile)
-            .Build()
-            .RunAsync();
+        await RunAsync();
     }
 
     [Fact]
     public async Task DictionaryInheritedCustomKeyType_ShouldNotReportDiagnostic_WhenKeyTypeIsEnum()
     {
-        var sourceFile = SourceFile.CSharp("""
+        WithSource(SourceFile.CSharp("""
             using System.Collections.Generic;
 
             namespace SourceKit.Analyzers.Collections.Samples.Dictionary;
@@ -233,11 +208,8 @@ public class CollectionsTests : GeneratorTestBase<DictionaryKeyTypeMustImplement
             {
                 Value,
             }
-            """);
+            """));
 
-        await GeneratorTest
-            .WithSource(sourceFile)
-            .Build()
-            .RunAsync();
+        await RunAsync();
     }
 }

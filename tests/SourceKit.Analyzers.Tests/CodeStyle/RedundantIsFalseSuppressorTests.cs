@@ -12,7 +12,7 @@ public sealed class RedundantIsFalseSuppressorTests : AnalyzerTestBase<NoopDiagn
     [Fact]
     public async Task IfValueIsFalse_ShouldReportDiagnostics_WhenNoSuppressorAllied()
     {
-        var sourceFile = SourceFile.CSharp("""
+        SourceFile sourceFile = WithSource(SourceFile.CSharp("""
             using System;
 
             namespace SourceKit.Analyzers.Collections.Samples.Dictionary;
@@ -27,9 +27,8 @@ public sealed class RedundantIsFalseSuppressorTests : AnalyzerTestBase<NoopDiagn
                     }
                 }
             }
-            """);
+            """));
 
-        WithSource(sourceFile);
         WithDisabledDiagnostics("IDE0160");
 
         AddAnalyzer(AnalyzerRepository.Analyzer(DiagnosticId));
@@ -45,7 +44,7 @@ public sealed class RedundantIsFalseSuppressorTests : AnalyzerTestBase<NoopDiagn
     [Fact]
     public async Task IfValueIsFalse_ShouldSuppressDiagnostic_WhenSuppressorApplied()
     {
-        var sourceFile = SourceFile.CSharp("""
+        SourceFile sourceFile = WithSource(SourceFile.CSharp("""
             using System;
 
             namespace SourceKit.Analyzers.Collections.Samples.Dictionary;
@@ -60,9 +59,8 @@ public sealed class RedundantIsFalseSuppressorTests : AnalyzerTestBase<NoopDiagn
                     }
                 }
             }
-            """);
+            """));
 
-        WithSource(sourceFile);
         WithDisabledDiagnostics("IDE0160");
 
         AddAnalyzer(AnalyzerRepository.Analyzer(DiagnosticId));

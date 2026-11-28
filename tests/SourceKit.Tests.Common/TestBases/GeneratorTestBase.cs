@@ -7,111 +7,72 @@ using Microsoft.CodeAnalysis.Testing;
 
 namespace SourceKit.Tests.Common.TestBases;
 
-public abstract class GeneratorTestBase<TGenerator>
+public abstract class GeneratorTestBase<TGenerator> : CSharpSourceGeneratorTest<TGenerator, DefaultVerifier>
     where TGenerator : IIncrementalGenerator, new()
 {
-    protected GeneratorTestBuilder GeneratorTest => ConfigureTest(new GeneratorTestBuilder());
+    protected GeneratorTestBase()
+    {
+        ReferenceAssemblies = ReferenceAssemblies.Net.Net90;
+        CompilerDiagnostics = CompilerDiagnostics.All;
+        DisabledDiagnostics.Add("CS1591");
+        DisabledDiagnostics.Add("CS8019");
 
-    protected virtual GeneratorTestBuilder ConfigureTest(GeneratorTestBuilder test) => test;
+        SolutionTransforms.Add(
+            static (solution, projectId) =>
+            {
+                Project project = solution.GetProject(projectId)!;
+
+                if (project.CompilationOptions is not CSharpCompilationOptions options)
+                    return solution;
+
+                project = project.WithCompilationOptions(options.WithNullableContextOptions(NullableContextOptions.Enable));
+
+                return project.Solution;
+            });
+    }
 
     protected DiagnosticResult Diagnostic(DiagnosticDescriptor descriptor) => new(descriptor);
 
-    protected sealed class GeneratorTestBuilder
+    protected SourceFile WithSource(SourceFile file)
     {
-        private readonly List<SourceFile> _sources = [];
-        private readonly List<SourceFile> _generatedSources = [];
-        private readonly List<Assembly> _additionalReferences = [];
-        private readonly List<DiagnosticResult> _expectedDiagnostics = [];
-        private readonly List<string> _disabledDiagnostics = ["CS1591", "CS8019"];
+        TestState.Sources.Add(file.AsTestSource());
 
-        private CompilerDiagnostics _compilerDiagnostics = CompilerDiagnostics.All;
-        private ReferenceAssemblies _referenceAssemblies = ReferenceAssemblies.Net.Net90;
+        return file;
+    }
 
-        public GeneratorTestBuilder WithSource(SourceFile file)
-        {
-            _sources.Add(file);
-            return this;
-        }
+    protected void WithSources(IEnumerable<SourceFile> files)
+    {
+        TestState.Sources.AddRange(files.Select(static file => file.AsTestSource()));
+    }
 
-        public GeneratorTestBuilder WithSources(IEnumerable<SourceFile> files)
-        {
-            _sources.AddRange(files);
-            return this;
-        }
+    protected void WithGeneratedSource(SourceFile file)
+    {
+        TestState.GeneratedSources.Add(file.AsGeneratorSource<TGenerator>());
+    }
 
-        public GeneratorTestBuilder WithGeneratedSource(SourceFile file)
-        {
-            _generatedSources.Add(file);
-            return this;
-        }
+    protected void WithAdditionalReference(Assembly assembly)
+    {
+        TestState.AdditionalReferences.Add(assembly);
+    }
 
-        public GeneratorTestBuilder WithAdditionalReference(Assembly assembly)
-        {
-            _additionalReferences.Add(assembly);
-            return this;
-        }
+    protected void WithExpectedDiagnostic(DiagnosticResult diagnostic)
+    {
+        TestState.ExpectedDiagnostics.Add(diagnostic);
+    }
 
-        public GeneratorTestBuilder WithReferenceAssemblies(ReferenceAssemblies assemblies)
-        {
-            _referenceAssemblies = assemblies;
-            return this;
-        }
+    protected void WithDisabledDiagnostics(params string[] diagnosticIds)
+    {
+        DisabledDiagnostics.AddRange(diagnosticIds);
+    }
 
-        public GeneratorTestBuilder WithExpectedDiagnostic(DiagnosticResult diagnostic)
-        {
-            _expectedDiagnostics.Add(diagnostic);
-            return this;
-        }
+    protected Task RunWithCacheVerificationAsync(params SourceFile[] modifiedSources)
+    {
+        return SourceGeneratorTestExtensions.RunWithCacheVerificationAsync(this, modifiedSources);
+    }
 
-        public GeneratorTestBuilder WithDisabledDiagnostics(params string[] ids)
-        {
-            _disabledDiagnostics.AddRange(ids);
-            return this;
-        }
-
-        public GeneratorTestBuilder WithCompilerDiagnostics(CompilerDiagnostics compilerDiagnostics)
-        {
-            _compilerDiagnostics = compilerDiagnostics;
-            return this;
-        }
-
-        public CSharpSourceGeneratorTest<TGenerator, DefaultVerifier> Build()
-        {
-            var test = new CSharpSourceGeneratorTest<TGenerator, DefaultVerifier>
-            {
-                ReferenceAssemblies = _referenceAssemblies,
-                SolutionTransforms =
-                {
-                    (solution, projectId) =>
-                    {
-                        Project project = solution.GetProject(projectId)!;
-
-                        if (project.CompilationOptions is not CSharpCompilationOptions options)
-                            return solution;
-
-                        project = project.WithCompilationOptions(
-                            options.WithNullableContextOptions(NullableContextOptions.Enable));
-
-                        return project.Solution;
-                    },
-                },
-            };
-
-            foreach (SourceFile source in _sources)
-                test.TestState.Sources.Add(source.AsTestSource());
-
-            foreach (SourceFile source in _generatedSources)
-                test.TestState.GeneratedSources.Add(source.AsGeneratorSource<TGenerator>());
-
-            foreach (Assembly assembly in _additionalReferences)
-                test.TestState.AdditionalReferences.Add(assembly);
-
-            test.TestState.ExpectedDiagnostics.AddRange(_expectedDiagnostics);
-            test.DisabledDiagnostics.AddRange(_disabledDiagnostics);
-            test.CompilerDiagnostics = _compilerDiagnostics;
-
-            return test;
-        }
+    protected Task RunWithTrackedStepsCacheVerificationAsync(string[] trackedSteps, params SourceFile[] modifiedSources)
+    {
+        return SourceGeneratorTestExtensions.RunWithTrackedStepsCacheVerificationAsync(this, trackedSteps, modifiedSources);
     }
 }
 

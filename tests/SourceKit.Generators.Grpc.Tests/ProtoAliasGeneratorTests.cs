@@ -72,14 +72,13 @@ public class ProtoAliasGeneratorTests : GeneratorTestBase<ProtoMessageAliasGener
             """,
             Encoding: Encoding.UTF8);
         
-        await GeneratorTest
-            .WithSource(protoSource)
-            .WithSource(usageSource)
-            .WithGeneratedSource(exportSource)
-            .WithGeneratedSource(aliasSource)
-            .WithAdditionalReference(typeof(IMessage).Assembly)
-            .WithCompilerDiagnostics(CompilerDiagnostics.None)
-            .Build()
-            .RunWithCacheVerificationAsync(modifiedUsageSource);
+        WithSource(protoSource);
+        WithSource(usageSource);
+        WithGeneratedSource(exportSource);
+        WithGeneratedSource(aliasSource);
+        WithAdditionalReference(typeof(IMessage).Assembly);
+        CompilerDiagnostics = CompilerDiagnostics.None;
+
+        await RunWithCacheVerificationAsync(modifiedUsageSource);
     }
 }
