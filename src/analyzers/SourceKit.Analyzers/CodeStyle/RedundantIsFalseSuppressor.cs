@@ -7,19 +7,17 @@ using Microsoft.CodeAnalysis.Diagnostics;
 namespace SourceKit.Analyzers.CodeStyle;
 
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
-public sealed class IsFalseSuppressor : DiagnosticSuppressor
+public sealed class RedundantIsFalseSuppressor : DiagnosticSuppressor
 {
     private static readonly SuppressionDescriptor Descriptor = new(
         id: "SKSP2001",
         suppressedDiagnosticId: "IDE0100",
-        justification: "Explicit negation");
+        justification: "Negating a boolean expression is more explicit with 'is false'");
 
     public override ImmutableArray<SuppressionDescriptor> SupportedSuppressions => [Descriptor];
 
     public override void ReportSuppressions(SuppressionAnalysisContext context)
     {
-        var a = false;
-
         foreach (Diagnostic diagnostic in context.ReportedDiagnostics)
         {
             SyntaxTree? syntaxTree = diagnostic.Location.SourceTree;

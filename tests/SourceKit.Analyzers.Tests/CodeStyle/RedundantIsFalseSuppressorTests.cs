@@ -5,7 +5,7 @@ using SourceKit.Tests.Common.Tools;
 
 namespace SourceKit.Analyzers.Tests.CodeStyle;
 
-public sealed class IsFalseSuppressorTests : AnalyzerTestBase<NoopDiagnosticAnalyzer>
+public sealed class RedundantIsFalseSuppressorTests : AnalyzerTestBase<NoopDiagnosticAnalyzer>
 {
     private const string DiagnosticId = "IDE0100";
 
@@ -66,7 +66,7 @@ public sealed class IsFalseSuppressorTests : AnalyzerTestBase<NoopDiagnosticAnal
         WithDisabledDiagnostics("IDE0160");
 
         AddAnalyzer(AnalyzerRepository.Analyzer(DiagnosticId));
-        AddAnalyzer(new IsFalseSuppressor());
+        AddAnalyzer(new RedundantIsFalseSuppressor());
 
         WithExpectedDiagnostic(Diagnostic(AnalyzerRepository.Descriptor(DiagnosticId))
             .WithSpan(sourceFile.FilePath, startLine: 9, startColumn: 19, endLine: 9, endColumn: 21)
