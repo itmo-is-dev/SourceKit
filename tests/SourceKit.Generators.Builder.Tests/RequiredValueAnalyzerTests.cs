@@ -13,7 +13,7 @@ public class RequiredValueAnalyzerTests : AnalyzerTestBase<RequiredValueAnalyzer
     [Fact]
     public async Task ShouldProduceError_WhenRequiredValueNotDefined()
     {
-        SourceFile usageFile = SourceFile.CSharp("""
+        var usageFile = SourceFile.CSharp("""
             using System;
             using SourceKit.Generators.Builder.Annotations;
 
@@ -34,24 +34,22 @@ public class RequiredValueAnalyzerTests : AnalyzerTestBase<RequiredValueAnalyzer
                 string NotRequiredValue = "aboba");
             """);
 
-        DiagnosticResult diagnostic = AnalyzerVerifier
-            .Diagnostic(RequiredValueAnalyzer.Descriptor)
+        DiagnosticResult diagnostic = Diagnostic(RequiredValueAnalyzer.Descriptor)
             .WithLocation(usageFile.FilePath, 10, 21)
             .WithArguments("Value");
 
-        await AnalyzerTest
-            .WithSource(usageFile)
-            .WithAdditionalReference(typeof(GenerateBuilderAttribute).Assembly)
-            .WithExpectedDiagnostic(diagnostic)
-            .WithSourceGenerator(new IncrementalBuilderGenerator())
-            .Build()
-            .RunAsync();
+        WithSource(usageFile);
+        WithAdditionalReference(typeof(GenerateBuilderAttribute).Assembly);
+        WithExpectedDiagnostic(diagnostic);
+        WithSourceGenerator(new IncrementalBuilderGenerator());
+
+        await RunAsync();
     }
 
     [Fact]
     public async Task ShouldProduceNoError_WhenRequiredValueDefined()
     {
-        SourceFile usageFile = SourceFile.CSharp("""
+        var usageFile = SourceFile.CSharp("""
             using System;
             using SourceKit.Generators.Builder.Annotations;
 
@@ -72,11 +70,10 @@ public class RequiredValueAnalyzerTests : AnalyzerTestBase<RequiredValueAnalyzer
                 string NotRequiredValue = "aboba");
             """);
 
-        await AnalyzerTest
-            .WithSource(usageFile)
-            .WithAdditionalReference(typeof(GenerateBuilderAttribute).Assembly)
-            .WithSourceGenerator(new IncrementalBuilderGenerator())
-            .Build()
-            .RunAsync();
+        WithSource(usageFile);
+        WithAdditionalReference(typeof(GenerateBuilderAttribute).Assembly);
+        WithSourceGenerator(new IncrementalBuilderGenerator());
+
+        await RunAsync();
     }
 }
