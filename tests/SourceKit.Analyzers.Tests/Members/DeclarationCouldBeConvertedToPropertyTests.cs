@@ -43,6 +43,45 @@ public class DeclarationCouldBeConvertedToPropertyTests : GeneratorTestBase<
         await RunAsync();
     }
 
+    [Theory]
+    [InlineData("=> _field;")]
+    [InlineData("{ return _field; }")]
+    public async Task ShouldReportNoDiagnostic_WhenToStringOverrideReturnsField(string methodBody)
+    {
+        WithSource(SourceFile.CSharp($$"""
+        public class ToStringOverride
+        {
+            private readonly string _field = "value";
+
+            public override string ToString() {{methodBody}}
+        }
+        """));
+
+        await RunAsync();
+    }
+
+    [Fact]
+    public async Task ShouldReportDiagnostic_WhenToStringOverloadReturnsField()
+    {
+        SourceFile sourceFile = WithSource(SourceFile.CSharp("""
+        public class ToStringOverload
+        {
+            private readonly string _field = "value";
+
+            public string ToString(string format) => _field;
+        }
+        """));
+
+        WithExpectedDiagnostic(
+            Diagnostic(FieldCouldBeConverterToPropertyAnalyzer.Descriptor)
+                .WithLocation(sourceFile.FilePath, line: 5, column: 5)
+                .WithLocation(sourceFile.FilePath, line: 3, column: 29)
+                .WithArguments("_field")
+        );
+
+        await RunAsync();
+    }
+
     [Fact]
     public async Task ShouldReportDiagnostic_WhenPrivateFieldWithGetterAndSetterDeclared()
     {

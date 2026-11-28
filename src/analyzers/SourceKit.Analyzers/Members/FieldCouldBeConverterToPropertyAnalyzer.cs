@@ -1,4 +1,5 @@
 using Microsoft.CodeAnalysis;
+using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 using SourceKit.Extensions;
 
@@ -52,6 +53,9 @@ public sealed class FieldCouldBeConverterToPropertyAnalyzer : IIncrementalGenera
         out GetterSetterMethodCandidate candidate)
     {
         candidate = default;
+
+        if (methodDeclaration.Modifiers.Any(SyntaxKind.OverrideKeyword))
+            return false;
 
         if (methodDeclaration.Body is not null)
         {
