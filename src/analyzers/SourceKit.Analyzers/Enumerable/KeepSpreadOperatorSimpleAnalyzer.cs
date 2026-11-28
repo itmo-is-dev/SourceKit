@@ -19,7 +19,8 @@ public sealed class KeepSpreadOperatorSimpleAnalyzer : IIncrementalGenerator
         IncrementalValuesProvider<SpreadElementSyntax> spreads = context.SyntaxProvider
             .CreateSyntaxProvider(
                 static (node, _) => node is SpreadElementSyntax { Expression: not IdentifierNameSyntax },
-                static (context, _) => (SpreadElementSyntax)context.Node);
+                static (context, _) => (SpreadElementSyntax)context.Node)
+            .WhereNotInGeneratedFile(static spread => spread.SyntaxTree);
 
         context.RegisterSourceOutput(
             spreads,

@@ -25,7 +25,8 @@ public class PropertyCannotBePrivateAnalyzer : IIncrementalGenerator
             .CreateSyntaxProvider(
                 static (node, _) => node is PropertyDeclarationSyntax,
                 static (context, _) => (PropertyDeclarationSyntax)context.Node)
-            .Where(static syntax => syntax.HasModifiers(SyntaxKind.PrivateKeyword));
+            .Where(static syntax => syntax.HasModifiers(SyntaxKind.PrivateKeyword))
+            .WhereNotInGeneratedFile(static syntax => syntax.SyntaxTree);
 
         context.RegisterSourceOutput(
             properties,

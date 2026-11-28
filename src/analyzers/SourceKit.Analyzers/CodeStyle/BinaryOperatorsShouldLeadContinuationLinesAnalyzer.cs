@@ -23,7 +23,8 @@ public sealed class BinaryOperatorsShouldLeadContinuationLinesAnalyzer : IIncrem
         IncrementalValuesProvider<ExpressionSyntax> conditions = context.SyntaxProvider
             .CreateSyntaxProvider(
                 static (node, _) => node is IfStatementSyntax { OpenParenToken.IsMissing: false, CloseParenToken.IsMissing: false },
-                static (context, _) => ((IfStatementSyntax)context.Node).Condition);
+                static (context, _) => ((IfStatementSyntax)context.Node).Condition)
+            .WhereNotInGeneratedFile(static condition => condition.SyntaxTree);
 
         context.RegisterSourceOutput(conditions, AnalyzeCondition);
     }

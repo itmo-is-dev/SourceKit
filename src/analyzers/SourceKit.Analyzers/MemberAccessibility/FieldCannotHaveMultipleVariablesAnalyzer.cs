@@ -22,7 +22,8 @@ public class FieldCannotHaveMultipleVariablesAnalyzer : IIncrementalGenerator
         IncrementalValuesProvider<FieldDeclarationSyntax> syntaxProvider = context.SyntaxProvider
             .CreateSyntaxProvider(
                 static (node, _) => node is FieldDeclarationSyntax { Declaration.Variables.Count: > 1 },
-                static (context, _) => (FieldDeclarationSyntax)context.Node);
+                static (context, _) => (FieldDeclarationSyntax)context.Node)
+            .WhereNotInGeneratedFile(static syntax => syntax.SyntaxTree);
 
         context.RegisterSourceOutput(
             syntaxProvider,

@@ -44,18 +44,9 @@ public class TypeMustBePartialAnalyzer : IIncrementalGenerator
                         return null;
 
                     return typeSymbol;
-                })
-            .Where(x => x is not null);
+                });
 
-        context.RegisterSourceOutput(
-            derivatives,
-            static (context, typeSymbol) =>
-            {
-                var location = typeSymbol!.GetSignatureLocations().Single();
-                var diagnostic = Diagnostic.Create(Descriptor, location, typeSymbol!.Name);
-
-                context.ReportDiagnostic(diagnostic);
-            });
+        RegisterDiagnostics(context, derivatives);
 
         var annotated = context.SyntaxProvider
             .CreateSyntaxProvider(
@@ -79,17 +70,24 @@ public class TypeMustBePartialAnalyzer : IIncrementalGenerator
                         return null;
 
                     return typeSymbol;
-                })
-            .Where(x => x is not null);
+                });
+
+        RegisterDiagnostics(context, annotated);
+    }
+
+    private static void RegisterDiagnostics(
+        IncrementalGeneratorInitializationContext context,
+        IncrementalValuesProvider<INamedTypeSymbol?> types)
+    {
+        IncrementalValuesProvider<TypeDiagnosticCandidate> candidates = types
+            .Where(static symbol => symbol is not null)
+            .Select(static (symbol, _) => new TypeDiagnosticCandidate(symbol!.GetSignatureLocations().Single(), symbol!.Name))
+            .WhereNotInGeneratedFile(static candidate => candidate.Location.SourceTree!);
 
         context.RegisterSourceOutput(
-            annotated,
-            static (context, typeSymbol) =>
-            {
-                var location = typeSymbol!.GetSignatureLocations().Single();
-                var diagnostic = Diagnostic.Create(Descriptor, location, typeSymbol!.Name);
-
-                context.ReportDiagnostic(diagnostic);
-            });
+            candidates,
+            static (context, candidate) => context.ReportDiagnostic(Diagnostic.Create(Descriptor, candidate.Location, candidate.TypeName)));
     }
+
+    private readonly record struct TypeDiagnosticCandidate(Location Location, string TypeName);
 }

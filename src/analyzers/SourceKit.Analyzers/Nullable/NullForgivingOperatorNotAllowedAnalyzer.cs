@@ -22,12 +22,13 @@ public class NullForgivingOperatorNotAllowedAnalyzer : IIncrementalGenerator
 
     public void Initialize(IncrementalGeneratorInitializationContext context)
     {
-        var syntaxProvider = context.SyntaxProvider
+        IncrementalValuesProvider<PostfixUnaryExpressionSyntax> syntaxProvider = context.SyntaxProvider
             .CreateSyntaxProvider(
                 static (node, _) => node is PostfixUnaryExpressionSyntax syntax
                                     && syntax.IsKind(SyntaxKind.SuppressNullableWarningExpression)
                                     && node.Ancestors().All(static ancestor => ancestor.IsKind(SyntaxKind.SuppressNullableWarningExpression) is false),
-                static (context, _) => (PostfixUnaryExpressionSyntax)context.Node);
+                static (context, _) => (PostfixUnaryExpressionSyntax)context.Node)
+            .WhereNotInGeneratedFile(static expression => expression.SyntaxTree);
 
         context.RegisterSourceOutput(
             syntaxProvider,

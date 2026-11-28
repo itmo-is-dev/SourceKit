@@ -27,7 +27,8 @@ public class FieldCannotBePublicAnalyzer : IIncrementalGenerator
                 static (context, _) => (FieldDeclarationSyntax)context.Node)
             .Where(static syntax => syntax.HasModifiers(SyntaxKind.PublicKeyword))
             .Where(static syntax => syntax.HasModifiers(SyntaxKind.ConstKeyword) is false)
-            .Where(static syntax => syntax.HasModifiers(SyntaxKind.StaticKeyword, SyntaxKind.ReadOnlyKeyword) is false);
+            .Where(static syntax => syntax.HasModifiers(SyntaxKind.StaticKeyword, SyntaxKind.ReadOnlyKeyword) is false)
+            .WhereNotInGeneratedFile(static syntax => syntax.SyntaxTree);
 
         context.RegisterSourceOutput(
             fields,

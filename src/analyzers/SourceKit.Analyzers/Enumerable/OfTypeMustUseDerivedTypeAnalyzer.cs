@@ -21,7 +21,7 @@ public class OfTypeMustUseDerivedTypeAnalyzer : IIncrementalGenerator
 
     public void Initialize(IncrementalGeneratorInitializationContext context)
     {
-        var syntaxProvider = context.SyntaxProvider
+        IncrementalValuesProvider<OfTypeMismatch> syntaxProvider = context.SyntaxProvider
             .CreateSyntaxProvider(
                 static (node, _) => node is InvocationExpressionSyntax,
                 static (context, _) =>
@@ -65,21 +65,28 @@ public class OfTypeMustUseDerivedTypeAnalyzer : IIncrementalGenerator
                         return IncrementalResult.Skip;
                     }
 
-                    return IncrementalResult.Success(((InvocationExpressionSyntax)context.Node, returnElementType, sourceElementType));
+                    return IncrementalResult.Success(
+                        new OfTypeMismatch((InvocationExpressionSyntax)context.Node, returnElementType, sourceElementType));
                 })
-            .Unwrap(context);
+            .Unwrap(context)
+            .WhereNotInGeneratedFile(static mismatch => mismatch.Invocation.SyntaxTree);
 
         context.RegisterSourceOutput(
             syntaxProvider,
-            static (context, node, returnElementType, sourceElementType) =>
+            static (context, mismatch) =>
             {
                 var diagnostic = Diagnostic.Create(
                     Descriptor,
-                    node.GetLocation(),
-                    returnElementType.Name,
-                    sourceElementType.Name);
+                    mismatch.Invocation.GetLocation(),
+                    mismatch.ReturnElementType.Name,
+                    mismatch.SourceElementType.Name);
 
                 context.ReportDiagnostic(diagnostic);
             });
     }
+
+    private readonly record struct OfTypeMismatch(
+        InvocationExpressionSyntax Invocation,
+        ITypeSymbol ReturnElementType,
+        ITypeSymbol SourceElementType);
 }

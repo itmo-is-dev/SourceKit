@@ -20,10 +20,11 @@ public class NullableDisableNotAllowedAnalyzer : IIncrementalGenerator
 
     public void Initialize(IncrementalGeneratorInitializationContext context)
     {
-        var syntaxProvider = context.SyntaxProvider
+        IncrementalValuesProvider<SyntaxTrivia> syntaxProvider = context.SyntaxProvider
             .CreateSyntaxProvider(
                 static (node, _) => node is CompilationUnitSyntax,
                 static (context, _) => (CompilationUnitSyntax)context.Node)
+            .WhereNotInGeneratedFile(static root => root.SyntaxTree)
             .SelectMany((node, _) => node.DescendantTrivia())
             .Where(static node => node.IsKind(SyntaxKind.NullableDirectiveTrivia))
             .Where(static node => (node.GetStructure() as NullableDirectiveTriviaSyntax)!.SettingToken.IsKind(SyntaxKind.DisableKeyword));

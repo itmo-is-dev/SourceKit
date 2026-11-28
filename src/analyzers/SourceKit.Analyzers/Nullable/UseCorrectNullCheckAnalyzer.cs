@@ -22,18 +22,17 @@ public sealed class UseCorrectNullCheckAnalyzer : IIncrementalGenerator
 
     public void Initialize(IncrementalGeneratorInitializationContext context)
     {
-        IncrementalValuesProvider<Diagnostic?> diagnostics = context.SyntaxProvider
+        IncrementalValuesProvider<Diagnostic> diagnostics = context.SyntaxProvider
             .CreateSyntaxProvider(
                 static (node, _) => node is BinaryExpressionSyntax comparison && IsNullComparison(comparison),
-                AnalyzeComparison);
+                AnalyzeComparison)
+            .Where(static diagnostic => diagnostic is not null)
+            .Select(static (diagnostic, _) => diagnostic!)
+            .WhereNotInGeneratedFile(static diagnostic => diagnostic.Location.SourceTree!);
 
         context.RegisterSourceOutput(
             diagnostics,
-            static (context, diagnostic) =>
-            {
-                if (diagnostic is not null)
-                    context.ReportDiagnostic(diagnostic);
-            });
+            static (context, diagnostic) => context.ReportDiagnostic(diagnostic));
     }
 
     internal static bool IsNullLiteral(ExpressionSyntax operand)

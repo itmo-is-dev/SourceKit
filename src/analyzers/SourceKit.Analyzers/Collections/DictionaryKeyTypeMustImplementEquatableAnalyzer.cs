@@ -66,7 +66,8 @@ public class DictionaryKeyTypeMustImplementEquatableAnalyzer : IIncrementalGener
 
                 return IncrementalResult.Success(node);
             })
-            .Unwrap(context);
+            .Unwrap(context)
+            .WhereNotInGeneratedFile(static node => node.SyntaxTree);
 
         context.RegisterSourceOutput(
             syntaxProvider,

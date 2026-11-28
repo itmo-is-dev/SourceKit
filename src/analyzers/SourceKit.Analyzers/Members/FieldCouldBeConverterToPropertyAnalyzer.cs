@@ -27,20 +27,18 @@ public sealed class FieldCouldBeConverterToPropertyAnalyzer : IIncrementalGenera
                 static (context, _) =>
                 {
                     var node = (MethodDeclarationSyntax)context.Node;
-                    var parent = (TypeDeclarationSyntax)node.Parent!;
 
-                    GetterSetterMethodCandidate candidate;
-
-                    if (TryGetGetterMethod(node, out candidate))
-                        return IncrementalResult.Success((candidate, parent));
-
-                    if (TryGetSetterMethod(node, out candidate))
-                        return IncrementalResult.Success((candidate, parent));
+                    if (TryGetGetterMethod(node, out GetterSetterMethodCandidate candidate)
+                        || TryGetSetterMethod(node, out candidate))
+                    {
+                        return IncrementalResult.Success(candidate);
+                    }
 
                     return IncrementalResult.Skip;
                 })
             .Unwrap(context)
-            .Select(static (candidate, parent) => IncrementalResult.Failure([..EnumerateDiagnostics(candidate, parent)]))
+            .WhereNotInGeneratedFile(static candidate => candidate.MethodDeclaration.SyntaxTree)
+            .Select(static (candidate, _) => IncrementalResult.Failure([..EnumerateDiagnostics(candidate)]))
             .Unwrap(context);
     }
 
@@ -111,10 +109,10 @@ public sealed class FieldCouldBeConverterToPropertyAnalyzer : IIncrementalGenera
         return false;
     }
 
-    private static IEnumerable<Diagnostic> EnumerateDiagnostics(
-        GetterSetterMethodCandidate candidate,
-        TypeDeclarationSyntax typeDeclaration)
+    private static IEnumerable<Diagnostic> EnumerateDiagnostics(GetterSetterMethodCandidate candidate)
     {
+        var typeDeclaration = (TypeDeclarationSyntax)candidate.MethodDeclaration.Parent!;
+
         IEnumerable<VariableDeclaratorSyntax> fields = typeDeclaration.Members
             .OfType<FieldDeclarationSyntax>()
             .SelectMany(field => field.Declaration.Variables);

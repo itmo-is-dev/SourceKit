@@ -41,7 +41,7 @@ public class DoNotEnumerateCollectionInLinqChainAnalyzer : IIncrementalGenerator
         IncrementalValueProvider<INamedTypeSymbol> enumerableTypeProvider = context.CompilationProvider
             .Select(static compilation => compilation.GetTypeSymbol(typeof(System.Linq.Enumerable)));
 
-        var syntaxProvider = context.SyntaxProvider
+        IncrementalValuesProvider<InvocationExpressionSyntax> syntaxProvider = context.SyntaxProvider
             .CreateSyntaxProvider(
                 static (node, _) =>
                     node is InvocationExpressionSyntax
@@ -68,7 +68,8 @@ public class DoNotEnumerateCollectionInLinqChainAnalyzer : IIncrementalGenerator
 
                 return IncrementalResult.Success(invocation);
             })
-            .Unwrap(context);
+            .Unwrap(context)
+            .WhereNotInGeneratedFile(static invocation => invocation.SyntaxTree);
 
         context.RegisterSourceOutput(
             syntaxProvider,

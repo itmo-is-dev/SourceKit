@@ -24,7 +24,9 @@ public sealed class ControlStatementBodiesShouldUseBracesAnalyzer : IIncremental
                 static (node, _) => node is IfStatementSyntax { Statement: not BlockSyntax }
                     or ForStatementSyntax { Statement: not BlockSyntax }
                     or WhileStatementSyntax { Statement: not BlockSyntax },
-                AnalyzeStatement);
+                AnalyzeStatement)
+            .Where(static keyword => keyword.HasValue)
+            .WhereNotInGeneratedFile(static keyword => keyword!.Value.SyntaxTree!);
 
         context.RegisterSourceOutput(
             keywords,

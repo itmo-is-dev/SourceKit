@@ -48,7 +48,8 @@ public class ListForEachNotAllowedAnalyzer : IIncrementalGenerator
 
                 return IncrementalResult.Success(syntax);
             })
-            .Unwrap(context);
+            .Unwrap(context)
+            .WhereNotInGeneratedFile(static node => node.SyntaxTree);
 
         context.RegisterSourceOutput(
             syntaxProvider,

@@ -23,7 +23,8 @@ public sealed class MultilineCodeBlocksShouldBeSeparatedAnalyzer : IIncrementalG
         IncrementalValuesProvider<SyntaxNode> statementLists = context.SyntaxProvider
             .CreateSyntaxProvider(
                 static (node, _) => IsStatementList(node),
-                static (context, _) => context.Node);
+                static (context, _) => context.Node)
+            .WhereNotInGeneratedFile(static node => node.SyntaxTree);
 
         context.RegisterSourceOutput(statementLists, AnalyzeStatementList);
     }
