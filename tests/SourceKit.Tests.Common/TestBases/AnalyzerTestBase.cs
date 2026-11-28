@@ -11,9 +11,16 @@ namespace SourceKit.Tests.Common.TestBases;
 public abstract class AnalyzerTestBase<TAnalyzer> : CSharpAnalyzerTest<TAnalyzer, DefaultVerifier>
     where TAnalyzer : DiagnosticAnalyzer, new()
 {
+    private readonly List<DiagnosticAnalyzer> _analyzers = [new TAnalyzer()];
+
     protected AnalyzerTestBase()
     {
         ReferenceAssemblies = ReferenceAssemblies.Net.Net90;
+    }
+
+    protected sealed override IEnumerable<DiagnosticAnalyzer> GetDiagnosticAnalyzers()
+    {
+        return _analyzers;
     }
 
     protected DiagnosticResult Diagnostic(DiagnosticDescriptor descriptor)
@@ -44,6 +51,16 @@ public abstract class AnalyzerTestBase<TAnalyzer> : CSharpAnalyzerTest<TAnalyzer
     protected void WithSourceGenerator(IIncrementalGenerator generator)
     {
         ApplyGenerator(generator);
+    }
+
+    protected void ClearAnalyzers()
+    {
+        _analyzers.Clear();
+    }
+
+    protected void AddAnalyzer(DiagnosticAnalyzer analyzer)
+    {
+        _analyzers.Add(analyzer);
     }
 
     private void ApplyGenerator(IIncrementalGenerator generator)

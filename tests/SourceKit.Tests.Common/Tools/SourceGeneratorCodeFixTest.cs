@@ -6,7 +6,7 @@ using Microsoft.CodeAnalysis.Testing;
 namespace SourceKit.Tests.Common.Tools;
 
 public sealed class SourceGeneratorCodeFixTest<TGenerator, TCodeFixProvider>
-    : CSharpCodeFixTest<StubDiagnosticAnalyzer, TCodeFixProvider, DefaultVerifier>
+    : CSharpCodeFixTest<NoopDiagnosticAnalyzer, TCodeFixProvider, DefaultVerifier>
     where TGenerator : IIncrementalGenerator, new()
     where TCodeFixProvider : CodeFixProvider, new()
 {

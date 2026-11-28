@@ -5,7 +5,7 @@ using Microsoft.CodeAnalysis.Diagnostics;
 namespace SourceKit.Tests.Common.Tools;
 
 #pragma warning disable RS1001
-public sealed class StubDiagnosticAnalyzer : DiagnosticAnalyzer
+public sealed class NoopDiagnosticAnalyzer : DiagnosticAnalyzer
 {
     public override void Initialize(AnalysisContext context)
     {
