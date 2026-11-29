@@ -133,9 +133,9 @@ public sealed class BinaryOperatorsShouldLeadContinuationLinesAnalyzerTests
     }
 
     [Fact]
-    public async Task ShouldNotReportDiagnostic_ForLoopConditionOrLambdaBody()
+    public async Task ShouldReportDiagnostics_ForLoopConditionAndLambdaBody()
     {
-        WithSource(SourceFile.CSharp("""
+        SourceFile sourceFile = WithSource(SourceFile.CSharp("""
             using System;
 
             public class Program
@@ -156,6 +156,67 @@ public sealed class BinaryOperatorsShouldLeadContinuationLinesAnalyzerTests
 
                     return false;
                 }
+            }
+            """));
+
+        WithExpectedDiagnostic(Diagnostic(BinaryOperatorsShouldLeadContinuationLinesAnalyzer.Descriptor)
+            .WithSpan(sourceFile.FilePath, startLine: 7, startColumn: 22, endLine: 7, endColumn: 24));
+
+        WithExpectedDiagnostic(Diagnostic(BinaryOperatorsShouldLeadContinuationLinesAnalyzer.Descriptor)
+            .WithSpan(sourceFile.FilePath, startLine: 13, startColumn: 49, endLine: 13, endColumn: 51));
+
+        await RunAsync();
+    }
+
+    [Fact]
+    public async Task ShouldReportDiagnostics_ForBooleanInitializersAndReturnValues()
+    {
+        SourceFile sourceFile = WithSource(SourceFile.CSharp("""
+            public class Program
+            {
+                public bool IsReady { get; } = true &&
+                    false;
+
+                public bool? Check(bool first, bool second, bool? optional)
+                {
+                    var either = first ||
+                        second;
+
+                    return optional |
+                        either;
+                }
+            }
+            """));
+
+        WithExpectedDiagnostic(Diagnostic(BinaryOperatorsShouldLeadContinuationLinesAnalyzer.Descriptor)
+            .WithSpan(sourceFile.FilePath, startLine: 3, startColumn: 41, endLine: 3, endColumn: 43));
+
+        WithExpectedDiagnostic(Diagnostic(BinaryOperatorsShouldLeadContinuationLinesAnalyzer.Descriptor)
+            .WithSpan(sourceFile.FilePath, startLine: 8, startColumn: 28, endLine: 8, endColumn: 30));
+
+        WithExpectedDiagnostic(Diagnostic(BinaryOperatorsShouldLeadContinuationLinesAnalyzer.Descriptor)
+            .WithSpan(sourceFile.FilePath, startLine: 11, startColumn: 25, endLine: 11, endColumn: 26));
+
+        await RunAsync();
+    }
+
+    [Fact]
+    public async Task ShouldNotReportDiagnostics_ForBitwiseOperatorsOnIntegersOrEnums()
+    {
+        WithSource(SourceFile.CSharp("""
+            public class Program
+            {
+                public enum Options
+                {
+                    First = 1,
+                    Second = 2,
+                }
+
+                public Options Combine(Options first, Options second) => first |
+                    second;
+
+                public bool HasFlag(int flags, int mask) => (flags &
+                    mask) != 0;
             }
             """));
 

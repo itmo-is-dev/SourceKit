@@ -23,7 +23,9 @@ public sealed class ControlStatementBodiesShouldUseBracesAnalyzer : IIncremental
             .CreateSyntaxProvider(
                 static (node, _) => node is IfStatementSyntax { Statement: not BlockSyntax }
                     or ForStatementSyntax { Statement: not BlockSyntax }
-                    or WhileStatementSyntax { Statement: not BlockSyntax },
+                    or WhileStatementSyntax { Statement: not BlockSyntax }
+                    or DoStatementSyntax { Statement: not BlockSyntax }
+                    or CommonForEachStatementSyntax { Statement: not BlockSyntax },
                 AnalyzeStatement)
             .Where(static keyword => keyword.HasValue)
             .WhereNotInGeneratedFile(static keyword => keyword!.Value.SyntaxTree!);
@@ -47,6 +49,8 @@ public sealed class ControlStatementBodiesShouldUseBracesAnalyzer : IIncremental
             IfStatementSyntax statement when HasMultilineCondition(statement, cancellationToken) => statement.IfKeyword,
             ForStatementSyntax statement => statement.ForKeyword,
             WhileStatementSyntax statement => statement.WhileKeyword,
+            DoStatementSyntax { ContainsDiagnostics: false } statement => statement.DoKeyword,
+            CommonForEachStatementSyntax statement => statement.ForEachKeyword,
             _ => null,
         };
     }

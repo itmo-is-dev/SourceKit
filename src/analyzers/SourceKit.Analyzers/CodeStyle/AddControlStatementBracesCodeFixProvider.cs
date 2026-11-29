@@ -84,6 +84,8 @@ public sealed class AddControlStatementBracesCodeFixProvider : CodeFixProvider
             IfStatementSyntax { Statement: not BlockSyntax } conditional when keyword.Equals(conditional.IfKeyword) => conditional,
             ForStatementSyntax { Statement: not BlockSyntax } loop when keyword.Equals(loop.ForKeyword) => loop,
             WhileStatementSyntax { Statement: not BlockSyntax } loop when keyword.Equals(loop.WhileKeyword) => loop,
+            DoStatementSyntax { Statement: not BlockSyntax } loop when keyword.Equals(loop.DoKeyword) => loop,
+            CommonForEachStatementSyntax { Statement: not BlockSyntax } loop when keyword.Equals(loop.ForEachKeyword) => loop,
             _ => null,
         };
     }
@@ -95,6 +97,8 @@ public sealed class AddControlStatementBracesCodeFixProvider : CodeFixProvider
             IfStatementSyntax conditional => conditional.WithStatement(CreateBlock(conditional.Statement, conditional.Else is not null)),
             ForStatementSyntax loop => loop.WithStatement(CreateBlock(loop.Statement)),
             WhileStatementSyntax loop => loop.WithStatement(CreateBlock(loop.Statement)),
+            DoStatementSyntax loop => loop.WithStatement(CreateBlock(loop.Statement)),
+            CommonForEachStatementSyntax loop => loop.WithStatement(CreateBlock(loop.Statement)),
             _ => throw new ArgumentOutOfRangeException(nameof(statement)),
         };
     }

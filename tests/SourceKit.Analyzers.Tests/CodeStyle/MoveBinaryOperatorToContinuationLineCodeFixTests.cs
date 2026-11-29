@@ -65,4 +65,47 @@ public sealed class MoveBinaryOperatorToContinuationLineCodeFixTests
             .Build()
             .RunAsync();
     }
+
+    [Fact]
+    public async Task ShouldMoveOperatorsInInitializerAndReturnExpression()
+    {
+        var sourceFile = SourceFile.CSharp("""
+            public class Program
+            {
+                public bool Check(bool first, bool second, bool third)
+                {
+                    var required = first &&
+                        second;
+
+                    return required |
+                        third;
+                }
+            }
+            """);
+
+        var fixedSourceFile = SourceFile.CSharp("""
+            public class Program
+            {
+                public bool Check(bool first, bool second, bool third)
+                {
+                    var required = first
+                        && second;
+
+                    return required
+                        | third;
+                }
+            }
+            """);
+
+        await CodeFixTest
+            .WithSource(sourceFile)
+            .WithFixedSource(fixedSourceFile)
+            .WithExpectedDiagnostic(Diagnostic(BinaryOperatorsShouldLeadContinuationLinesAnalyzer.Descriptor)
+                .WithSpan(sourceFile.FilePath, startLine: 5, startColumn: 30, endLine: 5, endColumn: 32))
+            .WithExpectedDiagnostic(Diagnostic(BinaryOperatorsShouldLeadContinuationLinesAnalyzer.Descriptor)
+                .WithSpan(sourceFile.FilePath, startLine: 8, startColumn: 25, endLine: 8, endColumn: 26))
+            .WithIterationNumber(1)
+            .Build()
+            .RunAsync();
+    }
 }

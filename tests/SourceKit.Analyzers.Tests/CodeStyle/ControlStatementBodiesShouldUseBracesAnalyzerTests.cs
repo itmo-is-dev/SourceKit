@@ -102,6 +102,60 @@ public sealed class ControlStatementBodiesShouldUseBracesAnalyzerTests
     }
 
     [Fact]
+    public async Task ShouldReportDiagnostics_WhenForEachOrDoBodyOmitsBraces()
+    {
+        SourceFile sourceFile = WithSource(SourceFile.CSharp("""
+            using System;
+            using System.Collections.Generic;
+            using System.Threading.Tasks;
+
+            public class Program
+            {
+                public async Task RunAsync(IAsyncEnumerable<(int, int)> pairs)
+                {
+                    await foreach (var (left, right) in pairs)
+                        Tick(left + right);
+                }
+
+                public void Run(Span<int> values, bool ready)
+                {
+                    foreach (int value in values)
+                        Tick(value);
+
+                    foreach (ref int value in values)
+                        value++;
+
+                    foreach (ref readonly int value in values)
+                        Tick(value);
+
+                    do
+                        Tick(0);
+                    while (ready);
+                }
+
+                private static void Tick(int value) { }
+            }
+            """));
+
+        WithExpectedDiagnostic(Diagnostic(ControlStatementBodiesShouldUseBracesAnalyzer.Descriptor)
+            .WithSpan(sourceFile.FilePath, startLine: 9, startColumn: 15, endLine: 9, endColumn: 22));
+
+        WithExpectedDiagnostic(Diagnostic(ControlStatementBodiesShouldUseBracesAnalyzer.Descriptor)
+            .WithSpan(sourceFile.FilePath, startLine: 15, startColumn: 9, endLine: 15, endColumn: 16));
+
+        WithExpectedDiagnostic(Diagnostic(ControlStatementBodiesShouldUseBracesAnalyzer.Descriptor)
+            .WithSpan(sourceFile.FilePath, startLine: 18, startColumn: 9, endLine: 18, endColumn: 16));
+
+        WithExpectedDiagnostic(Diagnostic(ControlStatementBodiesShouldUseBracesAnalyzer.Descriptor)
+            .WithSpan(sourceFile.FilePath, startLine: 21, startColumn: 9, endLine: 21, endColumn: 16));
+
+        WithExpectedDiagnostic(Diagnostic(ControlStatementBodiesShouldUseBracesAnalyzer.Descriptor)
+            .WithSpan(sourceFile.FilePath, startLine: 24, startColumn: 9, endLine: 24, endColumn: 11));
+
+        await RunAsync();
+    }
+
+    [Fact]
     public async Task ShouldNotReportDiagnostic_WhenBodyIsBracedOrStatementPermitsOmittingBraces()
     {
         WithSource(SourceFile.CSharp("""
@@ -135,11 +189,14 @@ public sealed class ControlStatementBodiesShouldUseBracesAnalyzerTests
                     }
 
                     foreach (int value in values)
+                    {
                         Tick();
+                    }
 
                     do
+                    {
                         Tick();
-                    while (second);
+                    } while (second);
                 }
 
                 private static void Tick() { }
@@ -166,6 +223,13 @@ public sealed class ControlStatementBodiesShouldUseBracesAnalyzerTests
 
                     while (ready && )
                         Tick();
+
+                    foreach (int value in )
+                        Tick();
+
+                    do
+                        Tick();
+                    while (ready && );
                 }
 
                 private static void Tick() { }

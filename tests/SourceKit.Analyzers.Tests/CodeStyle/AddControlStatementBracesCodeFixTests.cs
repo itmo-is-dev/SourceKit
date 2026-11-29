@@ -1,3 +1,4 @@
+using Microsoft.CodeAnalysis.Testing;
 using SourceKit.Analyzers.CodeStyle;
 using SourceKit.Tests.Common;
 using SourceKit.Tests.Common.TestBases;
@@ -68,6 +69,78 @@ public sealed class AddControlStatementBracesCodeFixTests
             .WithIterationNumber(1)
             .Build()
             .RunAsync();
+    }
+
+    [Fact]
+    public async Task ShouldAddBracesToForEachVariantsAndDoLoop()
+    {
+        var sourceFile = SourceFile.CSharp("""
+            using System.Collections.Generic;
+            using System.Threading.Tasks;
+
+            public class Program
+            {
+                public async Task RunAsync(IAsyncEnumerable<int> items, (int, int)[] pairs, bool ready)
+                {
+                    await foreach (int item in items)
+                        Tick(item);
+
+                    foreach (var (left, right) in pairs)
+                        Tick(left + right);
+
+                    do
+                        Tick(0); // The body always runs once.
+                    while (ready);
+                }
+
+                private static void Tick(int value) { }
+            }
+            """);
+
+        var fixedSourceFile = SourceFile.CSharp("""
+            using System.Collections.Generic;
+            using System.Threading.Tasks;
+
+            public class Program
+            {
+                public async Task RunAsync(IAsyncEnumerable<int> items, (int, int)[] pairs, bool ready)
+                {
+                    await foreach (int item in items)
+                    {
+                        Tick(item);
+                    }
+
+                    foreach (var (left, right) in pairs)
+                    {
+                        Tick(left + right);
+                    }
+
+                    do
+                    {
+                        Tick(0); // The body always runs once.
+                    }
+                    while (ready);
+                }
+
+                private static void Tick(int value) { }
+            }
+            """);
+
+        CodeFixTest<DefaultVerifier> test = CodeFixTest
+            .WithSource(sourceFile)
+            .WithFixedSource(fixedSourceFile)
+            .WithExpectedDiagnostic(Diagnostic(ControlStatementBodiesShouldUseBracesAnalyzer.Descriptor)
+                .WithSpan(sourceFile.FilePath, startLine: 8, startColumn: 15, endLine: 8, endColumn: 22))
+            .WithExpectedDiagnostic(Diagnostic(ControlStatementBodiesShouldUseBracesAnalyzer.Descriptor)
+                .WithSpan(sourceFile.FilePath, startLine: 11, startColumn: 9, endLine: 11, endColumn: 16))
+            .WithExpectedDiagnostic(Diagnostic(ControlStatementBodiesShouldUseBracesAnalyzer.Descriptor)
+                .WithSpan(sourceFile.FilePath, startLine: 14, startColumn: 9, endLine: 14, endColumn: 11))
+            .WithIterationNumber(1)
+            .Build();
+
+        test.ReferenceAssemblies = ReferenceAssemblies.Net.Net90;
+
+        await test.RunAsync();
     }
 
     [Fact]

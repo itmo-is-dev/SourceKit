@@ -20,21 +20,24 @@ public sealed class BinaryOperatorsShouldLeadContinuationLinesAnalyzer : IIncrem
 
     public void Initialize(IncrementalGeneratorInitializationContext context)
     {
-        IncrementalValuesProvider<ExpressionSyntax> conditions = context.SyntaxProvider
+        IncrementalValuesProvider<Diagnostic> diagnostics = context.SyntaxProvider
             .CreateSyntaxProvider(
-                static (node, _) => node is IfStatementSyntax { OpenParenToken.IsMissing: false, CloseParenToken.IsMissing: false },
-                static (context, _) => ((IfStatementSyntax)context.Node).Condition)
-            .WhereNotInGeneratedFile(static condition => condition.SyntaxTree);
+                static (node, _) => node is BinaryExpressionSyntax binary && IsAndOrOperator(binary.OperatorToken),
+                AnalyzeExpression)
+            .Where(static diagnostic => diagnostic is not null)
+            .Select(static (diagnostic, _) => diagnostic!)
+            .WhereNotInGeneratedFile(static diagnostic => diagnostic.Location.SourceTree!);
 
-        context.RegisterSourceOutput(conditions, AnalyzeCondition);
+        context.RegisterSourceOutput(
+            diagnostics,
+            static (context, diagnostic) => context.ReportDiagnostic(diagnostic));
     }
 
     internal static bool HasTrailingOperator(BinaryExpressionSyntax expression, TextLineCollection lines)
     {
         SyntaxToken operatorToken = expression.OperatorToken;
 
-        if (operatorToken.Kind() is not (SyntaxKind.AmpersandAmpersandToken or SyntaxKind.BarBarToken
-                or SyntaxKind.AmpersandToken or SyntaxKind.BarToken)
+        if (IsAndOrOperator(operatorToken) is false
             || expression.ContainsDiagnostics || expression.ContainsDirectives || operatorToken.IsMissing
             || expression.Left.Span.IsEmpty || expression.Right.Span.IsEmpty)
         {
@@ -44,21 +47,34 @@ public sealed class BinaryOperatorsShouldLeadContinuationLinesAnalyzer : IIncrem
         int operatorLine = lines.IndexOf(operatorToken.SpanStart);
 
         return lines.IndexOf(expression.Left.Span.End - 1) == operatorLine
-            && lines.IndexOf(expression.Right.SpanStart) > operatorLine;
+               && lines.IndexOf(expression.Right.SpanStart) > operatorLine;
     }
 
-    private static void AnalyzeCondition(SourceProductionContext context, ExpressionSyntax condition)
+    private static bool IsAndOrOperator(SyntaxToken token)
+        => token.Kind() is SyntaxKind.AmpersandAmpersandToken or SyntaxKind.BarBarToken
+            or SyntaxKind.AmpersandToken or SyntaxKind.BarToken;
+
+    private static Diagnostic? AnalyzeExpression(GeneratorSyntaxContext context, CancellationToken cancellationToken)
     {
-        if (condition.ContainsDiagnostics)
-            return;
+        var expression = (BinaryExpressionSyntax)context.Node;
+        TextLineCollection lines = expression.SyntaxTree.GetText(cancellationToken).Lines;
 
-        TextLineCollection lines = condition.SyntaxTree.GetText(context.CancellationToken).Lines;
+        if (HasTrailingOperator(expression, lines) is false)
+            return null;
 
-        foreach (SyntaxNode node in condition.DescendantNodesAndSelf(
-                     descendIntoChildren: static node => node is not (AnonymousFunctionExpressionSyntax or LocalFunctionStatementSyntax)))
+        if (expression.OperatorToken.Kind() is SyntaxKind.AmpersandToken or SyntaxKind.BarToken
+            && IsBooleanType(context.SemanticModel.GetTypeInfo(expression, cancellationToken).Type) is false)
         {
-            if (node is BinaryExpressionSyntax binary && HasTrailingOperator(binary, lines))
-                context.ReportDiagnostic(Diagnostic.Create(Descriptor, binary.OperatorToken.GetLocation()));
+            return null;
         }
+
+        return Diagnostic.Create(Descriptor, expression.OperatorToken.GetLocation());
     }
+
+    private static bool IsBooleanType(ITypeSymbol? type)
+        => type is { SpecialType: SpecialType.System_Boolean } or INamedTypeSymbol
+        {
+            ConstructedFrom.SpecialType: SpecialType.System_Nullable_T,
+            TypeArguments: [{ SpecialType: SpecialType.System_Boolean }],
+        };
 }
