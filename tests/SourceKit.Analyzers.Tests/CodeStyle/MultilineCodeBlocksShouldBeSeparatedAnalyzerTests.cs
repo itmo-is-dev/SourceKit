@@ -6,7 +6,7 @@ using SourceKit.Tests.Common.TestBases;
 namespace SourceKit.Analyzers.Tests.CodeStyle;
 
 public sealed class MultilineCodeBlocksShouldBeSeparatedAnalyzerTests
-    : GeneratorTestBase<MultilineCodeBlocksShouldBeSeparatedAnalyzer>
+    : AnalyzerTestBase<MultilineCodeBlocksShouldBeSeparatedAnalyzer>
 {
     [Fact]
     public async Task ShouldReportNoDiagnostic_WhenFileHasGeneratedHeader()
@@ -71,15 +71,19 @@ public sealed class MultilineCodeBlocksShouldBeSeparatedAnalyzerTests
             """));
 
         WithExpectedDiagnostic(Diagnostic(MultilineCodeBlocksShouldBeSeparatedAnalyzer.Descriptor)
+            .WithSpan(sourceFile.FilePath, startLine: 11, startColumn: 9, endLine: 11, endColumn: 12)
             .WithSpan(sourceFile.FilePath, startLine: 11, startColumn: 9, endLine: 11, endColumn: 12));
 
         WithExpectedDiagnostic(Diagnostic(MultilineCodeBlocksShouldBeSeparatedAnalyzer.Descriptor)
+            .WithSpan(sourceFile.FilePath, startLine: 16, startColumn: 9, endLine: 16, endColumn: 11)
             .WithSpan(sourceFile.FilePath, startLine: 21, startColumn: 9, endLine: 21, endColumn: 12));
 
         WithExpectedDiagnostic(Diagnostic(MultilineCodeBlocksShouldBeSeparatedAnalyzer.Descriptor)
+            .WithSpan(sourceFile.FilePath, startLine: 23, startColumn: 9, endLine: 23, endColumn: 12)
             .WithSpan(sourceFile.FilePath, startLine: 26, startColumn: 9, endLine: 26, endColumn: 12));
 
         WithExpectedDiagnostic(Diagnostic(MultilineCodeBlocksShouldBeSeparatedAnalyzer.Descriptor)
+            .WithSpan(sourceFile.FilePath, startLine: 30, startColumn: 9, endLine: 30, endColumn: 11)
             .WithSpan(sourceFile.FilePath, startLine: 30, startColumn: 9, endLine: 30, endColumn: 11));
 
         await RunAsync();
@@ -154,6 +158,7 @@ public sealed class MultilineCodeBlocksShouldBeSeparatedAnalyzerTests
             """));
 
         WithExpectedDiagnostic(Diagnostic(MultilineCodeBlocksShouldBeSeparatedAnalyzer.Descriptor)
+            .WithSpan(sourceFile.FilePath, startLine: 7, startColumn: 9, endLine: 7, endColumn: 11)
             .WithSpan(sourceFile.FilePath, startLine: 11, startColumn: 9, endLine: 11, endColumn: 11));
 
         await RunAsync();
@@ -177,6 +182,7 @@ public sealed class MultilineCodeBlocksShouldBeSeparatedAnalyzerTests
             """));
 
         WithExpectedDiagnostic(Diagnostic(MultilineCodeBlocksShouldBeSeparatedAnalyzer.Descriptor)
+            .WithSpan(sourceFile.FilePath, startLine: 7, startColumn: 9, endLine: 7, endColumn: 12)
             .WithSpan(sourceFile.FilePath, startLine: 9, startColumn: 9, endLine: 9, endColumn: 16));
 
         await RunAsync();
@@ -204,6 +210,7 @@ public sealed class MultilineCodeBlocksShouldBeSeparatedAnalyzerTests
             """));
 
         WithExpectedDiagnostic(Diagnostic(MultilineCodeBlocksShouldBeSeparatedAnalyzer.Descriptor)
+            .WithSpan(sourceFile.FilePath, startLine: 10, startColumn: 17, endLine: 10, endColumn: 19)
             .WithSpan(sourceFile.FilePath, startLine: 12, startColumn: 17, endLine: 12, endColumn: 22));
 
         await RunAsync();
@@ -227,6 +234,7 @@ public sealed class MultilineCodeBlocksShouldBeSeparatedAnalyzerTests
             """"));
 
         WithExpectedDiagnostic(Diagnostic(MultilineCodeBlocksShouldBeSeparatedAnalyzer.Descriptor)
+            .WithSpan(sourceFile.FilePath, startLine: 5, startColumn: 9, endLine: 5, endColumn: 15)
             .WithSpan(sourceFile.FilePath, startLine: 9, startColumn: 9, endLine: 9, endColumn: 15));
 
         await RunAsync();
@@ -251,6 +259,7 @@ public sealed class MultilineCodeBlocksShouldBeSeparatedAnalyzerTests
             """));
 
         WithExpectedDiagnostic(Diagnostic(MultilineCodeBlocksShouldBeSeparatedAnalyzer.Descriptor)
+            .WithSpan(sourceFile.FilePath, startLine: 5, startColumn: 9, endLine: 5, endColumn: 11)
             .WithSpan(sourceFile.FilePath, startLine: 7, startColumn: 9, endLine: 7, endColumn: 11));
 
         await RunAsync();
@@ -281,6 +290,7 @@ public sealed class MultilineCodeBlocksShouldBeSeparatedAnalyzerTests
             .WithSpan(sourceFile.FilePath, startLine: 8, startColumn: 20, endLine: 8, endColumn: 20));
 
         WithExpectedDiagnostic(Diagnostic(MultilineCodeBlocksShouldBeSeparatedAnalyzer.Descriptor)
+            .WithSpan(sourceFile.FilePath, startLine: 10, startColumn: 9, endLine: 10, endColumn: 11)
             .WithSpan(sourceFile.FilePath, startLine: 12, startColumn: 9, endLine: 12, endColumn: 16));
 
         await RunAsync();

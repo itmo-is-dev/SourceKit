@@ -33,12 +33,15 @@ public sealed class SeparateMultilineCodeBlocksCodeFixProvider : CodeFixProvider
 
         foreach (Diagnostic diagnostic in context.Diagnostics)
         {
-            if (FindChange(root, source, diagnostic.Location.SourceSpan) is not { } change)
+            var changes = new HashSet<TextChange>();
+            AddChanges(root, source, diagnostic, changes);
+
+            if (changes.Count == 0)
                 continue;
 
             var action = CodeAction.Create(
                 Title,
-                _ => Task.FromResult(document.WithText(source.WithChanges(change))),
+                _ => Task.FromResult(document.WithText(source.WithChanges(changes))),
                 nameof(SeparateMultilineCodeBlocksCodeFixProvider));
 
             context.RegisterCodeFix(action, diagnostic);
@@ -57,13 +60,25 @@ public sealed class SeparateMultilineCodeBlocksCodeFixProvider : CodeFixProvider
 
         SourceText source = await document.GetTextAsync(cancellationToken);
         var changes = new HashSet<TextChange>();
+
         foreach (Diagnostic diagnostic in diagnostics)
         {
-            if (FindChange(root, source, diagnostic.Location.SourceSpan) is { } change)
-                changes.Add(change);
+            cancellationToken.ThrowIfCancellationRequested();
+            AddChanges(root, source, diagnostic, changes);
         }
 
         return document.WithText(source.WithChanges(changes));
+    }
+
+    private static void AddChanges(SyntaxNode root, SourceText source, Diagnostic diagnostic, HashSet<TextChange> changes)
+    {
+        IReadOnlyList<Location> locations = diagnostic.AdditionalLocations;
+
+        for (var index = 0; index < locations.Count; index++)
+        {
+            if (FindChange(root, source, locations[index].SourceSpan) is { } change)
+                changes.Add(change);
+        }
     }
 
     private static TextChange? FindChange(SyntaxNode root, SourceText source, TextSpan span)
