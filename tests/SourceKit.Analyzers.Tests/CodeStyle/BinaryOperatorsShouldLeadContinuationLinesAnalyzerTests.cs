@@ -105,6 +105,46 @@ public sealed class BinaryOperatorsShouldLeadContinuationLinesAnalyzerTests
     }
 
     [Fact]
+    public async Task ShouldNotReportDiagnostics_ForLeadingAndInlineBinaryOperatorsOrUnaryOperators()
+    {
+        WithSource(SourceFile.CSharp("""
+            public class Program
+            {
+                public int Calculate(int first, int second, int third, int fourth, int fifth)
+                {
+                    return +
+                        first - second
+                        * third / fourth
+                        + -
+                        fifth;
+                }
+            }
+            """));
+
+        await RunAsync();
+    }
+
+    [Fact]
+    public async Task ShouldNotReportDiagnostics_ForLeadingAndInlineOperatorsAroundParentheses()
+    {
+        WithSource(SourceFile.CSharp("""
+            public class Program
+            {
+                public int Calculate(int first, int second, int third, int fourth, int fifth)
+                {
+                    return (first + second
+                    ) * (third
+                        - fourth
+                    )
+                        / fifth;
+                }
+            }
+            """));
+
+        await RunAsync();
+    }
+
+    [Fact]
     public async Task ShouldNotReportDiagnostic_ForOtherOperatorsInIfConditions()
     {
         WithSource(SourceFile.CSharp("""

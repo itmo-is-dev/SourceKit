@@ -16,5 +16,5 @@
  SK1400  | Design      | Error    | Use C# properties over fields + getter/setter                            
  SK1500  | Design      | Error    | Type argument for Dictionary's TKey must implement IEquatable            
  SK1501  | Design      | Warning  | Using ForEach method is not allowed
- SK1601  | Style       | Error    | Move trailing AND and OR operators to continuation lines in Boolean expressions
+ SK1601  | Style       | Error    | Move trailing Boolean AND/OR and arithmetic operators (+, -, /, *) to continuation lines
  SK1602  | Style       | Error    | Use braces around loops and if statements with multiline conditions

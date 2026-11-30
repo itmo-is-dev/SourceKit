@@ -12,8 +12,8 @@ public sealed class BinaryOperatorsShouldLeadContinuationLinesAnalyzer : IIncrem
 
     public static readonly DiagnosticDescriptor Descriptor = new(
         id: DiagnosticId,
-        title: "AND and OR operators should lead continuation lines",
-        messageFormat: "Move the AND or OR operator to the start of the continuation line",
+        title: "Logical and arithmetic operators should lead continuation lines",
+        messageFormat: "Move the operator to the start of the continuation line",
         category: "Style",
         defaultSeverity: DiagnosticSeverity.Error,
         isEnabledByDefault: true);
@@ -22,7 +22,7 @@ public sealed class BinaryOperatorsShouldLeadContinuationLinesAnalyzer : IIncrem
     {
         IncrementalValuesProvider<Diagnostic> diagnostics = context.SyntaxProvider
             .CreateSyntaxProvider(
-                static (node, _) => node is BinaryExpressionSyntax binary && IsAndOrOperator(binary.OperatorToken),
+                static (node, _) => node is BinaryExpressionSyntax binary && IsSupportedOperator(binary.OperatorToken),
                 AnalyzeExpression)
             .Where(static diagnostic => diagnostic is not null)
             .Select(static (diagnostic, _) => diagnostic!)
@@ -37,7 +37,7 @@ public sealed class BinaryOperatorsShouldLeadContinuationLinesAnalyzer : IIncrem
     {
         SyntaxToken operatorToken = expression.OperatorToken;
 
-        if (IsAndOrOperator(operatorToken) is false
+        if (IsSupportedOperator(operatorToken) is false
             || expression.ContainsDiagnostics || expression.ContainsDirectives || operatorToken.IsMissing
             || expression.Left.Span.IsEmpty || expression.Right.Span.IsEmpty)
         {
@@ -50,9 +50,11 @@ public sealed class BinaryOperatorsShouldLeadContinuationLinesAnalyzer : IIncrem
                && lines.IndexOf(expression.Right.SpanStart) > operatorLine;
     }
 
-    private static bool IsAndOrOperator(SyntaxToken token)
+    private static bool IsSupportedOperator(SyntaxToken token)
         => token.Kind() is SyntaxKind.AmpersandAmpersandToken or SyntaxKind.BarBarToken
-            or SyntaxKind.AmpersandToken or SyntaxKind.BarToken;
+            or SyntaxKind.AmpersandToken or SyntaxKind.BarToken
+            or SyntaxKind.PlusToken or SyntaxKind.MinusToken
+            or SyntaxKind.SlashToken or SyntaxKind.AsteriskToken;
 
     private static Diagnostic? AnalyzeExpression(GeneratorSyntaxContext context, CancellationToken cancellationToken)
     {
