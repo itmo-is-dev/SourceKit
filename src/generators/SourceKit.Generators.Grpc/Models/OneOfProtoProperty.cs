@@ -11,7 +11,7 @@ public record OneOfProtoProperty(
     INamedTypeSymbol Type,
     int Ordinal) : ValueProtoProperty(Name, Type, Ordinal)
 {
-    public StatementSyntax Assignment(IdentifierNameSyntax parameterName, ProtoProperty property)
+    public override StatementSyntax GetAssignment(IdentifierNameSyntax parameterName)
     {
         IdentifierNameSyntax parameterNameSyntax = parameterName.EscapeKeyword();
 
@@ -20,16 +20,17 @@ public record OneOfProtoProperty(
             UnaryPattern(ConstantPattern(LiteralExpression(SyntaxKind.NullLiteralExpression))));
 
         ExpressionSyntax value = Type.IsValueType
-            ? MemberAccessExpression(SyntaxKind.SimpleMemberAccessExpression,
+            ? MemberAccessExpression(
+                SyntaxKind.SimpleMemberAccessExpression,
                 parameterNameSyntax,
                 IdentifierName("Value"))
-            : parameterName;
+            : parameterNameSyntax;
 
         ExpressionStatementSyntax statement = ExpressionStatement(AssignmentExpression(
             SyntaxKind.SimpleAssignmentExpression,
-            IdentifierName(property.Name),
+            IdentifierName(Name),
             value));
 
-        return IfStatement(condition, Block(statement));
+        return IfStatement(condition, Block(SingletonList<StatementSyntax>(statement)));
     }
 }
