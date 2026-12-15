@@ -18,3 +18,5 @@
  SK1501  | Design      | Warning  | Using ForEach method is not allowed
  SK1601  | Style       | Error    | Move trailing Boolean AND/OR and arithmetic operators (+, -, /, *) to continuation lines
  SK1602  | Style       | Error    | Use braces around loops and if statements with multiline conditions
+
+; SKSP2002 suppresses IDE0008 when the inferred variable type has AllowsVarKeywordAttribute.
