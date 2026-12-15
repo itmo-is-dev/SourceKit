@@ -1,5 +1,6 @@
 using System.Collections.Immutable;
 using Microsoft.CodeAnalysis;
+using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Microsoft.CodeAnalysis.Diagnostics;
 
@@ -11,21 +12,16 @@ public sealed class GetRequiredServiceExplicitTypeSuppressor : DiagnosticSuppres
     private static readonly SuppressionDescriptor Descriptor = new(
         id: "SKSP1000",
         suppressedDiagnosticId: "IDE0008",
-        justification: "Method invocation has return value type in it's generic argument");
+        justification: "The initializer's final method returns its own type parameter");
 
     public override ImmutableArray<SuppressionDescriptor> SupportedSuppressions { get; } = [Descriptor];
 
     public override void ReportSuppressions(SuppressionAnalysisContext context)
     {
-        INamedTypeSymbol? serviceProviderType = context.Compilation.GetTypeByMetadataName("System.IServiceProvider");
-
-        if (serviceProviderType is null)
-            return;
-
         foreach (Diagnostic diagnostic in context.ReportedDiagnostics)
         {
             SyntaxTree? syntaxTree = diagnostic.Location.SourceTree;
-            SyntaxNode? node = syntaxTree?.GetRoot().FindNode(diagnostic.Location.SourceSpan);
+            SyntaxNode? node = syntaxTree?.GetRoot(context.CancellationToken).FindNode(diagnostic.Location.SourceSpan);
 
             if (node is not IdentifierNameSyntax identifier)
                 continue;
@@ -39,28 +35,47 @@ public sealed class GetRequiredServiceExplicitTypeSuppressor : DiagnosticSuppres
             if (variableDeclaration.Variables is not [var variableDeclarator])
                 continue;
 
-            if (variableDeclarator.Initializer?.Value is not InvocationExpressionSyntax invocation)
+            if (variableDeclarator.Initializer is not { Value: var initializer })
                 continue;
 
-            if (invocation.Expression is not MemberAccessExpressionSyntax methodMemberAccess)
+            if (FindFinalInvocation(initializer) is not { } invocation)
                 continue;
 
-            if (methodMemberAccess.Name is not GenericNameSyntax methodGenericName)
+            SemanticModel semanticModel = context.GetSemanticModel(invocation.SyntaxTree);
+            SymbolInfo symbolInfo = semanticModel.GetSymbolInfo(invocation, context.CancellationToken);
+
+            if (symbolInfo.Symbol is not IMethodSymbol method)
                 continue;
 
-            if (methodGenericName.TypeArgumentList.Arguments.Count is not 1)
-                continue;
+            IMethodSymbol definition = (method.ReducedFrom ?? method).OriginalDefinition;
 
-            if (methodGenericName.Identifier.Text is not "GetRequiredService" and not "GetService")
-                continue;
-
-            SemanticModel semanticModel = context.GetSemanticModel(syntaxTree!);
-            IOperation? targetOperation = semanticModel.GetOperation(methodMemberAccess.Expression);
-
-            if (targetOperation?.Type?.Equals(serviceProviderType, SymbolEqualityComparer.Default) is not true)
+            if (definition.TypeParameters is not [var typeParameter]
+                || SymbolEqualityComparer.Default.Equals(definition.ReturnType, typeParameter) is false)
                 continue;
 
             context.ReportSuppression(Suppression.Create(Descriptor, diagnostic));
+        }
+    }
+
+    private static InvocationExpressionSyntax? FindFinalInvocation(ExpressionSyntax expression)
+    {
+        while (true)
+        {
+            switch (expression)
+            {
+                case ParenthesizedExpressionSyntax parenthesized:
+                    expression = parenthesized.Expression;
+                    break;
+                case ConditionalAccessExpressionSyntax conditionalAccess:
+                    expression = conditionalAccess.WhenNotNull;
+                    break;
+                case PostfixUnaryExpressionSyntax postfix
+                    when postfix.IsKind(SyntaxKind.SuppressNullableWarningExpression):
+                    expression = postfix.Operand;
+                    break;
+                default:
+                    return expression as InvocationExpressionSyntax;
+            }
         }
     }
 }
