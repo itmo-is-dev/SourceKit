@@ -16,7 +16,10 @@
  SK1400  | Design      | Error    | Use C# properties over fields + getter/setter                            
  SK1500  | Design      | Error    | Type argument for Dictionary's TKey must implement IEquatable            
  SK1501  | Design      | Warning  | Using ForEach method is not allowed
+ SK1502  | Usage       | Error    | Use an empty list pattern for collection length checks
  SK1601  | Style       | Error    | Move trailing Boolean AND/OR and arithmetic operators (+, -, /, *) to continuation lines
  SK1602  | Style       | Error    | Use braces around loops and if statements with multiline conditions
+ SK1603  | Style       | Error    | Keep consecutive property accesses on the same line as the initial identifier
+ SK1604  | Style       | Error    | Place ToDictionaryAsync key selector, value selector, and cancellation token on separate lines
 
 ; SKSP2002 suppresses IDE0008 when the inferred variable type has AllowsVarKeywordAttribute.
