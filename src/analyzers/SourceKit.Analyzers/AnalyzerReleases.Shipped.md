@@ -22,4 +22,4 @@
  SK1603  | Style       | Error    | Keep consecutive property accesses on the same line as the initial identifier
  SK1604  | Style       | Error    | Place ToDictionaryAsync key selector, value selector, and cancellation token on separate lines
 
-; SKSP2002 suppresses IDE0008 when the inferred variable type has AllowsVarKeywordAttribute.
+; SKSP2002 suppresses IDE0008 for [AllowsVarKeyword] types, method returns and task results.

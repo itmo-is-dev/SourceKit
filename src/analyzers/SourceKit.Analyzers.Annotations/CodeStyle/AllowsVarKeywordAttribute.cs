@@ -6,6 +6,7 @@ namespace SourceKit.Analyzers.Annotations.CodeStyle;
     | AttributeTargets.Interface
     | AttributeTargets.Enum
     | AttributeTargets.Delegate
-    | AttributeTargets.GenericParameter,
+    | AttributeTargets.GenericParameter
+    | AttributeTargets.ReturnValue,
     Inherited = false)]
 public sealed class AllowsVarKeywordAttribute : Attribute;
