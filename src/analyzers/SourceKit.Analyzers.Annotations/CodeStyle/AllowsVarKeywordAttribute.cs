@@ -9,4 +9,6 @@ namespace SourceKit.Analyzers.Annotations.CodeStyle;
     | AttributeTargets.GenericParameter
     | AttributeTargets.ReturnValue,
     Inherited = false)]
-public sealed class AllowsVarKeywordAttribute : Attribute;
+#pragma warning disable CS9113 // Parameter is unread.
+public sealed class AllowsVarKeywordAttribute(string? justification = null) : Attribute;
+#pragma warning restore CS9113 // Parameter is unread.
